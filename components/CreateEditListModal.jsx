@@ -1,0 +1,305 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { 
+  X, 
+  Store, 
+  Calendar, 
+  Clock, 
+  Bell, 
+  AlertCircle, 
+  CheckCircle,
+  Sparkles
+} from "lucide-react";
+
+export default function CreateEditListModal({ 
+  isOpen, 
+  onClose, 
+  onSave, 
+  initialData = null 
+}) {
+  const [listName, setListName] = useState("");
+  const [locationName, setLocationName] = useState("");
+  const [shoppingDate, setShoppingDate] = useState("");
+  const [shoppingTime, setShoppingTime] = useState("08:00");
+  const [reminderEnabled, setReminderEnabled] = useState(true);
+  
+  const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    if (initialData) {
+      setListName(initialData.list_name || "");
+      setLocationName(initialData.location_name || "");
+      setShoppingDate(initialData.shopping_date || "");
+      setShoppingTime(initialData.shopping_time || "08:00");
+      setReminderEnabled(initialData.reminder_enabled ?? true);
+    } else {
+      // Default to today
+      const today = new Date().toISOString().split("T")[0];
+      setListName("");
+      setLocationName("");
+      setShoppingDate(today);
+      setShoppingTime("08:00");
+      setReminderEnabled(true);
+    }
+    setErrors({});
+  }, [initialData, isOpen]);
+
+  if (!isOpen) return null;
+
+  const quickLocations = [
+    "Pasar Tradisional",
+    "Superindo",
+    "Minimarket Terdekat",
+    "Toko Kelontong",
+  ];
+
+  const validate = () => {
+    const errs = {};
+    if (!listName.trim()) {
+      errs.listName = "Nama daftar belanja wajib diisi";
+    }
+    if (!locationName.trim()) {
+      errs.locationName = "Lokasi tujuan belanja wajib diisi";
+    }
+    if (!shoppingDate) {
+      errs.shoppingDate = "Tanggal belanja wajib ditentukan";
+    }
+    if (!shoppingTime) {
+      errs.shoppingTime = "Waktu belanja wajib ditentukan";
+    }
+
+    // EC-10: check if past date/time
+    if (shoppingDate && shoppingTime) {
+      const [y, m, d] = shoppingDate.split("-").map(Number);
+      const [hr, mn] = shoppingTime.split(":").map(Number);
+      const scheduleTime = new Date(y, m - 1, d, hr, mn);
+      const now = new Date();
+      // Allow slight 5 min margin
+      if (scheduleTime < new Date(now.getTime() - 5 * 60000)) {
+        errs.schedule = "Jadwal tidak boleh di waktu yang sudah lewat";
+      }
+    }
+
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    onSave({
+      list_id: initialData?.list_id || `list-${Date.now()}`,
+      list_name: listName.trim(),
+      location_name: locationName.trim(),
+      shopping_date: shoppingDate,
+      shopping_time: shoppingTime,
+      reminder_enabled: reminderEnabled,
+      reminder_offset_minutes: 15,
+      status: initialData?.status || "active",
+      created_at: initialData?.created_at || new Date().toISOString(),
+      items: initialData?.items || [],
+    });
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs transition-opacity duration-200">
+      <div 
+        className="w-full max-w-[420px] bg-surface rounded-t-[24px] sm:rounded-2xl shadow-sheet max-h-[92vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-250"
+      >
+        {/* Top Drag Handle (Mobile UX) */}
+        <div className="w-full flex items-center justify-center pt-2.5 pb-1">
+          <div className="w-10 h-1 rounded-full bg-surface-variant" />
+        </div>
+
+        {/* Modal Header */}
+        <div className="px-5 py-2.5 flex items-center justify-between border-b border-outline/30">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-primary">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-text-primary">
+                {initialData ? "Edit Daftar Belanja" : "Buat Daftar Belanja"}
+              </h2>
+              <p className="text-[11px] text-text-secondary">
+                {initialData ? "Perbarui informasi tujuan dan jadwal" : "Rencanakan lokasi & jadwal belanjamu"}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:bg-surface-container transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Form Body */}
+        <form onSubmit={handleSubmit} className="px-5 py-4 overflow-y-auto space-y-4 no-scrollbar flex-1">
+          {/* Field 1: Nama Daftar */}
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
+              Nama daftar belanja <span className="text-error">*</span>
+            </label>
+            <input
+              type="text"
+              value={listName}
+              onChange={(e) => {
+                setListName(e.target.value);
+                if (errors.listName) setErrors({ ...errors, listName: null });
+              }}
+              placeholder="contoh: Belanja Mingguan Dapur, Kebutuhan Kos"
+              className={`w-full h-11 px-3.5 rounded-input text-xs bg-surface-container-low text-text-primary border ${
+                errors.listName ? "border-error focus:ring-error" : "border-outline focus:border-primary"
+              } focus:outline-none focus:ring-1 focus:ring-primary transition-all`}
+            />
+            {errors.listName && (
+              <p className="text-[11px] text-error flex items-center gap-1 mt-0.5">
+                <AlertCircle className="w-3 h-3" />
+                {errors.listName}
+              </p>
+            )}
+          </div>
+
+          {/* Field 2: Lokasi Belanja */}
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
+              Lokasi tujuan belanja <span className="text-error">*</span>
+            </label>
+            <span className="text-[11px] text-text-secondary block">
+              Ketik bebas nama toko atau pasar (tanpa peta / GPS)
+            </span>
+            <div className="relative flex items-center">
+              <Store className="w-4 h-4 text-text-secondary absolute left-3 pointer-events-none" />
+              <input
+                type="text"
+                value={locationName}
+                onChange={(e) => {
+                  setLocationName(e.target.value);
+                  if (errors.locationName) setErrors({ ...errors, locationName: null });
+                }}
+                placeholder="contoh: Pasar Tradisional, Superindo, Alfamart"
+                className={`w-full h-11 pl-9 pr-3.5 rounded-input text-xs bg-surface-container-low text-text-primary border ${
+                  errors.locationName ? "border-error focus:ring-error" : "border-outline focus:border-primary"
+                } focus:outline-none focus:ring-1 focus:ring-primary transition-all`}
+              />
+            </div>
+            {errors.locationName && (
+              <p className="text-[11px] text-error flex items-center gap-1 mt-0.5">
+                <AlertCircle className="w-3 h-3" />
+                {errors.locationName}
+              </p>
+            )}
+
+            {/* Quick Pick Location Chips */}
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {quickLocations.map((loc) => (
+                <button
+                  key={loc}
+                  type="button"
+                  onClick={() => {
+                    setLocationName(loc);
+                    if (errors.locationName) setErrors({ ...errors, locationName: null });
+                  }}
+                  className="px-2.5 py-1 rounded-chip bg-surface-container-high hover:bg-surface-container text-text-secondary text-[11px] font-medium transition-colors"
+                >
+                  + {loc}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Field 3 & 4: Tanggal & Waktu */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5 text-primary" />
+                Tanggal belanja <span className="text-error">*</span>
+              </label>
+              <input
+                type="date"
+                value={shoppingDate}
+                onChange={(e) => {
+                  setShoppingDate(e.target.value);
+                  if (errors.schedule) setErrors({ ...errors, schedule: null });
+                }}
+                className="w-full h-11 px-3 rounded-input text-xs bg-surface-container-low text-text-primary border border-outline focus:border-primary focus:outline-none transition-all"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-primary" />
+                Waktu belanja <span className="text-error">*</span>
+              </label>
+              <input
+                type="time"
+                value={shoppingTime}
+                onChange={(e) => {
+                  setShoppingTime(e.target.value);
+                  if (errors.schedule) setErrors({ ...errors, schedule: null });
+                }}
+                className="w-full h-11 px-3 rounded-input text-xs bg-surface-container-low text-text-primary border border-outline focus:border-primary focus:outline-none transition-all"
+              />
+            </div>
+          </div>
+
+          {errors.schedule && (
+            <p className="text-[11px] text-error flex items-center gap-1">
+              <AlertCircle className="w-3 h-3" />
+              {errors.schedule}
+            </p>
+          )}
+
+          {/* Field 5: Toggle Pengingat */}
+          <div className="p-3.5 rounded-xl bg-surface-container-low flex items-center justify-between border border-outline/30">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-primary">
+                <Bell className="w-4 h-4 fill-primary" />
+              </div>
+              <div>
+                <span className="text-xs font-semibold text-text-primary block">
+                  Aktifkan Pengingat
+                </span>
+                <span className="text-[11px] text-text-secondary">
+                  Dikirim otomatis 15 menit sebelum waktu belanja
+                </span>
+              </div>
+            </div>
+
+            <input
+              type="checkbox"
+              checked={reminderEnabled}
+              onChange={(e) => setReminderEnabled(e.target.checked)}
+              className="toggle toggle-success"
+            />
+          </div>
+
+          <p className="text-[11px] text-text-secondary italic">
+            * Barang belanjaan dapat ditambahkan secara fleksibel setelah daftar dibuat.
+          </p>
+
+          {/* Action Buttons */}
+          <div className="pt-2 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 h-11 rounded-button bg-surface-container text-text-secondary hover:text-text-primary text-xs font-semibold transition-colors"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              className="flex-1 h-11 rounded-button bg-primary text-white text-xs font-semibold hover:bg-primary-light active:scale-95 transition-all shadow-soft"
+            >
+              {initialData ? "Simpan Perubahan" : "Simpan Daftar"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
