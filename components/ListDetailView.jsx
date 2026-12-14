@@ -23,6 +23,7 @@ import {
   formatRupiah,
   calculateListStats,
   calculateReminderTime,
+  formatReminderOffset,
 } from "../lib/storage";
 import EmptyState from "./EmptyState";
 
@@ -50,9 +51,10 @@ export default function ListDetailView({
   const unpurchasedItems = (list.items || []).filter((i) => !i.is_purchased);
   const purchasedItems = (list.items || []).filter((i) => i.is_purchased);
   const isCancelled = list.status === "cancelled";
+  const reminderOffset = list.reminder_offset_minutes ?? 15;
   const reminderTime = calculateReminderTime(
     list.shopping_time,
-    list.reminder_offset_minutes || 15
+    reminderOffset
   );
 
   const formatQty = (qty) => {
@@ -266,7 +268,7 @@ export default function ListDetailView({
                 </span>
                 {!isCancelled && (
                   <span className="text-[11px] text-text-secondary">
-                    15 menit sebelum jadwal belanja
+                    {formatReminderOffset(reminderOffset)}
                   </span>
                 )}
               </div>

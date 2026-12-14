@@ -218,7 +218,9 @@ export default function BelanjaHarianApp() {
           const scheduleChanged =
             l.shopping_date !== listData.shopping_date ||
             l.shopping_time !== listData.shopping_time ||
-            l.reminder_enabled !== listData.reminder_enabled;
+            l.reminder_enabled !== listData.reminder_enabled ||
+            (l.reminder_offset_minutes ?? 15) !==
+              (listData.reminder_offset_minutes ?? 15);
           return {
             ...l,
             ...listData,

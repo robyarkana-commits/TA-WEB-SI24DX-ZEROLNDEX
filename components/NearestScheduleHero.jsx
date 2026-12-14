@@ -16,7 +16,7 @@ export default function NearestScheduleHero({ list, onOpenDetail }) {
   if (!list) return null;
 
   const stats = calculateListStats(list);
-  const reminderTime = calculateReminderTime(list.shopping_time, list.reminder_offset_minutes || 15);
+  const reminderTime = calculateReminderTime(list.shopping_time, list.reminder_offset_minutes ?? 15);
 
   return (
     <div className="flex flex-col gap-2">

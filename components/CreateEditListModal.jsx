@@ -12,6 +12,8 @@ import {
   Sparkles
 } from "lucide-react";
 
+import { formatReminderOffset } from "../lib/storage";
+
 export default function CreateEditListModal({ 
   isOpen, 
   onClose, 
@@ -23,8 +25,18 @@ export default function CreateEditListModal({
   const [shoppingDate, setShoppingDate] = useState("");
   const [shoppingTime, setShoppingTime] = useState("08:00");
   const [reminderEnabled, setReminderEnabled] = useState(true);
+  const [reminderOffset, setReminderOffset] = useState(15);
+  const [isCustomOffset, setIsCustomOffset] = useState(false);
+  const [customOffset, setCustomOffset] = useState("");
   
   const [errors, setErrors] = useState({});
+
+  const offsetOptions = [
+    { value: 0, label: "Tepat waktu" },
+    { value: 15, label: "15 mnt" },
+    { value: 30, label: "30 mnt" },
+    { value: 60, label: "1 jam" },
+  ];
 
   useEffect(() => {
     if (initialData) {
@@ -33,6 +45,16 @@ export default function CreateEditListModal({
       setShoppingDate(initialData.shopping_date || "");
       setShoppingTime(initialData.shopping_time || "08:00");
       setReminderEnabled(initialData.reminder_enabled ?? true);
+      const savedOffset = initialData.reminder_offset_minutes ?? 15;
+      const isStandard = [0, 15, 30, 60].includes(savedOffset);
+      if (isStandard) {
+        setReminderOffset(savedOffset);
+        setIsCustomOffset(false);
+        setCustomOffset("");
+      } else {
+        setIsCustomOffset(true);
+        setCustomOffset(String(savedOffset));
+      }
     } else {
       // Default to today
       const today = new Date().toISOString().split("T")[0];
@@ -41,6 +63,9 @@ export default function CreateEditListModal({
       setShoppingDate(today);
       setShoppingTime("08:00");
       setReminderEnabled(true);
+      setReminderOffset(15);
+      setIsCustomOffset(false);
+      setCustomOffset("");
     }
     setErrors({});
   }, [initialData, isOpen]);
@@ -85,6 +110,10 @@ export default function CreateEditListModal({
     return Object.keys(errs).length === 0;
   };
 
+  const activeOffset = isCustomOffset
+    ? Math.max(0, parseInt(customOffset, 10) || 15)
+    : reminderOffset;
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -96,7 +125,7 @@ export default function CreateEditListModal({
       shopping_date: shoppingDate,
       shopping_time: shoppingTime,
       reminder_enabled: reminderEnabled,
-      reminder_offset_minutes: 15,
+      reminder_offset_minutes: activeOffset,
       status: initialData?.status || "active",
       created_at: initialData?.created_at || new Date().toISOString(),
       items: initialData?.items || [],
@@ -254,28 +283,87 @@ export default function CreateEditListModal({
             </p>
           )}
 
-          {/* Field 5: Toggle Pengingat */}
-          <div className="p-3.5 rounded-xl bg-surface-container-low flex items-center justify-between border border-outline/30">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-primary">
-                <Bell className="w-4 h-4 fill-primary" />
+          {/* Field 5: Toggle Pengingat & Pilihan Waktu */}
+          <div className="p-3.5 rounded-xl bg-surface-container-low space-y-3 border border-outline/30">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-primary">
+                  <Bell className="w-4 h-4 fill-primary" />
+                </div>
+                <div>
+                  <span className="text-xs font-semibold text-text-primary block">
+                    Aktifkan Pengingat
+                  </span>
+                  <span className="text-[11px] text-text-secondary">
+                    {reminderEnabled
+                      ? formatReminderOffset(activeOffset)
+                      : "Pengingat tidak aktif"}
+                  </span>
+                </div>
               </div>
-              <div>
-                <span className="text-xs font-semibold text-text-primary block">
-                  Aktifkan Pengingat
-                </span>
-                <span className="text-[11px] text-text-secondary">
-                  Dikirim otomatis 15 menit sebelum waktu belanja
-                </span>
-              </div>
+
+              <input
+                type="checkbox"
+                checked={reminderEnabled}
+                onChange={(e) => setReminderEnabled(e.target.checked)}
+                className="toggle toggle-success"
+              />
             </div>
 
-            <input
-              type="checkbox"
-              checked={reminderEnabled}
-              onChange={(e) => setReminderEnabled(e.target.checked)}
-              className="toggle toggle-success"
-            />
+            {reminderEnabled && (
+              <div className="pt-2.5 border-t border-outline/40 space-y-2">
+                <span className="text-[11px] font-medium text-text-secondary block">
+                  Kapan ingin diingatkan?
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {offsetOptions.map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setIsCustomOffset(false);
+                        setReminderOffset(opt.value);
+                      }}
+                      className={`px-2.5 py-1 rounded-chip text-[11px] font-semibold transition-colors ${
+                        !isCustomOffset && reminderOffset === opt.value
+                          ? "bg-primary text-white shadow-xs"
+                          : "bg-surface-container-high text-text-secondary hover:bg-surface-container"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomOffset(true)}
+                    className={`px-2.5 py-1 rounded-chip text-[11px] font-semibold transition-colors ${
+                      isCustomOffset
+                        ? "bg-primary text-white shadow-xs"
+                        : "bg-surface-container-high text-text-secondary hover:bg-surface-container"
+                    }`}
+                  >
+                    Kustom
+                  </button>
+                </div>
+
+                {isCustomOffset && (
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <input
+                      type="number"
+                      min="0"
+                      max="1440"
+                      value={customOffset}
+                      onChange={(e) => setCustomOffset(e.target.value)}
+                      placeholder="15"
+                      className="w-20 h-8 px-2.5 rounded-lg text-xs bg-surface border border-outline focus:border-primary focus:outline-none text-text-primary text-center tabular-nums"
+                    />
+                    <span className="text-[11px] text-text-secondary">
+                      menit sebelum jadwal belanja
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <p className="text-[11px] text-text-secondary italic">
