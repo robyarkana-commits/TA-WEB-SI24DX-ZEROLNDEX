@@ -409,9 +409,12 @@ export default function BelanjaHarianApp() {
     showToast("Barang dihapus dari daftar");
   };
 
-  const handleSnoozeList = (list) => {
+  const handleSnoozeList = (list, minutes = 15) => {
     if (!list) return;
-    const snoozeUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    const validMinutes = Math.max(1, Number(minutes) || 15);
+    const snoozeUntil = new Date(
+      Date.now() + validMinutes * 60 * 1000
+    ).toISOString();
     updateLists((prev) =>
       prev.map((l) =>
         l.list_id === list.list_id
@@ -424,7 +427,8 @@ export default function BelanjaHarianApp() {
           : l
       )
     );
-    showToast("Pengingat ditunda 15 menit", "info");
+    const label = validMinutes === 60 ? "1 jam" : `${validMinutes} menit`;
+    showToast(`Pengingat ditunda ${label}`, "info");
   };
 
   // Notification Simulation
