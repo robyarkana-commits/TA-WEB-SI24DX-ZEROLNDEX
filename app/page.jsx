@@ -11,6 +11,7 @@ import {
   getAppSettings,
   saveAppSettings,
   formatIndoDate,
+  isReminderDue,
 } from "../lib/storage";
 
 import Header from "../components/Header";
@@ -88,6 +89,54 @@ export default function BelanjaHarianApp() {
     }
   }, []);
 
+  // Automatic reminder scheduler (FR-07.1, FR-07.4, FR-07.6, FR-07.7)
+  useEffect(() => {
+    if (!mounted) return;
+
+    const checkReminders = () => {
+      if (notifMockupOpen || settings.notificationPermission === "denied") {
+        return;
+      }
+      const now = new Date();
+      const dueList = lists.find((l) => isReminderDue(l, now));
+      if (!dueList) return;
+
+      updateLists((prev) =>
+        prev.map((l) =>
+          l.list_id === dueList.list_id
+            ? {
+                ...l,
+                reminder_triggered_at: now.toISOString(),
+                snoozed_until: null,
+              }
+            : l
+        )
+      );
+
+      setNotifTargetList(dueList);
+      setNotifMockupOpen(true);
+
+      if (
+        typeof window !== "undefined" &&
+        "Notification" in window &&
+        Notification.permission === "granted"
+      ) {
+        try {
+          new Notification("Waktunya belanja!", {
+            body: `Jangan lupa daftar belanja ${dueList.list_name} di ${dueList.location_name}.`,
+            icon: "/icon.svg",
+          });
+        } catch {
+          // Ignore browser notification error
+        }
+      }
+    };
+
+    checkReminders();
+    const interval = setInterval(checkReminders, 15000);
+    return () => clearInterval(interval);
+  }, [mounted, lists, notifMockupOpen, settings.notificationPermission]);
+
   // Persist lists whenever updated
   const updateLists = (updater) => {
     setLists((prev) => {
@@ -164,11 +213,21 @@ export default function BelanjaHarianApp() {
     const exists = lists.some((l) => l.list_id === listData.list_id);
     if (exists) {
       updateLists((prev) =>
-        prev.map((l) =>
-          l.list_id === listData.list_id
-            ? { ...l, ...listData, updated_at: new Date().toISOString() }
-            : l
-        )
+        prev.map((l) => {
+          if (l.list_id !== listData.list_id) return l;
+          const scheduleChanged =
+            l.shopping_date !== listData.shopping_date ||
+            l.shopping_time !== listData.shopping_time ||
+            l.reminder_enabled !== listData.reminder_enabled;
+          return {
+            ...l,
+            ...listData,
+            ...(scheduleChanged
+              ? { reminder_triggered_at: null, snoozed_until: null }
+              : {}),
+            updated_at: new Date().toISOString(),
+          };
+        })
       );
       showToast("Daftar belanja diperbarui");
     } else {
@@ -348,6 +407,24 @@ export default function BelanjaHarianApp() {
       })
     );
     showToast("Barang dihapus dari daftar");
+  };
+
+  const handleSnoozeList = (list) => {
+    if (!list) return;
+    const snoozeUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    updateLists((prev) =>
+      prev.map((l) =>
+        l.list_id === list.list_id
+          ? {
+              ...l,
+              snoozed_until: snoozeUntil,
+              reminder_triggered_at: null,
+              updated_at: new Date().toISOString(),
+            }
+          : l
+      )
+    );
+    showToast("Pengingat ditunda 15 menit", "info");
   };
 
   // Notification Simulation
@@ -678,7 +755,7 @@ export default function BelanjaHarianApp() {
         onClose={() => setNotifMockupOpen(false)}
         list={notifTargetList}
         onOpenList={handleOpenListDetail}
-        onSnooze={() => showToast("Pengingat ditunda 15 menit", "info")}
+        onSnooze={handleSnoozeList}
       />
 
       {/* Toast / Snackbar Notification */}
