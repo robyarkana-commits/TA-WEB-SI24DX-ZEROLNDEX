@@ -175,6 +175,11 @@ export default function BelanjaHarianApp() {
     [lists]
   );
 
+  const unseenHistoryCount = useMemo(
+    () => completedLists.filter((l) => l.seen === false).length,
+    [completedLists]
+  );
+
   const nearestList = activeLists.length > 0 ? activeLists[0] : null;
 
   const displayedHomeLists = useMemo(() => {
@@ -204,6 +209,13 @@ export default function BelanjaHarianApp() {
   };
 
   const handleOpenListDetail = (list) => {
+    if (list.status === "completed" && list.seen === false) {
+      updateLists((prev) =>
+        prev.map((l) =>
+          l.list_id === list.list_id ? { ...l, seen: true } : l
+        )
+      );
+    }
     setSelectedListId(list.list_id);
     setCurrentView(list.status === "completed" ? "history-detail" : "detail");
   };
@@ -294,6 +306,7 @@ export default function BelanjaHarianApp() {
           ? {
               ...l,
               status: "completed",
+              seen: false,
               reminder_enabled: false,
               completed_at: new Date().toISOString(),
               updated_at: new Date().toISOString(),
@@ -683,7 +696,7 @@ export default function BelanjaHarianApp() {
           <BottomNav
             activeTab={activeTab}
             setActiveTab={handleTabChange}
-            historyCount={completedLists.length}
+            historyCount={unseenHistoryCount}
           />
         </div>
       )}

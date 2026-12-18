@@ -156,11 +156,16 @@ export default function HistoryView({
             <div className="space-y-3">
               {filteredLists.map((list) => {
                 const stats = calculateListStats(list);
+                const isUnread = list.seen === false;
                 return (
                   <div
                     key={list.list_id}
                     onClick={() => onOpenDetail(list)}
-                    className="group bg-surface rounded-2xl p-4 shadow-soft border border-outline/50 hover:border-primary/40 transition-all cursor-pointer active:scale-[0.99] flex flex-col gap-3"
+                    className={`group rounded-2xl p-4 border transition-all cursor-pointer active:scale-[0.99] flex flex-col gap-3 ${
+                      isUnread
+                        ? "bg-primary-container/35 border-primary/40 shadow-card"
+                        : "bg-surface border-outline/50 shadow-soft hover:border-primary/40"
+                    }`}
                   >
                     {/* Top Row: Location & Status Selesai */}
                     <div className="flex items-center justify-between gap-2">
@@ -171,16 +176,28 @@ export default function HistoryView({
                         </span>
                       </div>
 
-                      <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-info-container text-info-on text-[11px] font-semibold flex items-center gap-1">
-                        <Check className="w-3 h-3" />
-                        <span>Selesai</span>
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {isUnread && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold shadow-xs">
+                            <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                            <span>Baru</span>
+                          </span>
+                        )}
+                        <span className="px-2.5 py-0.5 rounded-full bg-info-container text-info-on text-[11px] font-semibold flex items-center gap-1">
+                          <Check className="w-3 h-3" />
+                          <span>Selesai</span>
+                        </span>
+                      </div>
                     </div>
 
                     {/* Mid Row: Title, Date, Item Ratio */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="min-w-0 space-y-1">
-                        <h3 className="font-semibold text-sm text-text-primary group-hover:text-primary transition-colors truncate">
+                        <h3
+                          className={`text-sm text-text-primary group-hover:text-primary transition-colors truncate ${
+                            isUnread ? "font-bold" : "font-semibold"
+                          }`}
+                        >
                           {list.list_name}
                         </h3>
                         <div className="flex items-center gap-3 text-xs text-text-secondary">
