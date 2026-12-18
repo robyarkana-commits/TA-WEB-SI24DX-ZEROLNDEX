@@ -71,11 +71,30 @@ export default function ShoppingListCard({ list, onOpenDetail }) {
 
       {/* Total Cost & Action Icon */}
       <div className="pt-1 flex items-center justify-between border-t border-outline/30 text-xs">
-        <div>
+        <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[11px] text-text-secondary">Total estimasi: </span>
-          <span className="font-bold text-primary tabular-nums">
+          <span
+            className={`font-bold tabular-nums ${
+              stats.isOverBudget ? "text-error" : "text-primary"
+            }`}
+          >
             {formatRupiah(stats.totalEstimatedCost) || "Belum ada harga"}
           </span>
+          {stats.budgetLimit !== null && (
+            <span
+              className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                stats.isOverBudget
+                  ? "bg-error-container text-error"
+                  : stats.isNearBudget
+                  ? "bg-accent-container text-on-accent"
+                  : "bg-primary-container text-primary"
+              }`}
+            >
+              {stats.isOverBudget
+                ? "Over bujet"
+                : `Sisa ${formatRupiah(stats.remainingBudget)}`}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-0.5 text-primary text-xs font-medium group-hover:translate-x-0.5 transition-transform">

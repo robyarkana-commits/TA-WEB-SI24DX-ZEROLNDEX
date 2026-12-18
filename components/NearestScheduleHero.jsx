@@ -100,8 +100,32 @@ export default function NearestScheduleHero({ list, onOpenDetail }) {
           {/* Bottom Row: Total & Action CTA */}
           <div className="pt-1 flex items-center justify-between border-t border-outline/30">
             <div>
-              <span className="block text-[11px] text-text-secondary">Estimasi belanja</span>
-              <span className="text-sm font-bold text-primary tabular-nums">
+              <span className="block text-[11px] text-text-secondary">
+                Estimasi belanja
+                {stats.budgetLimit !== null && (
+                  <span
+                    className={`ml-1.5 font-semibold ${
+                      stats.isOverBudget
+                        ? "text-error"
+                        : stats.isNearBudget
+                        ? "text-on-accent"
+                        : "text-primary"
+                    }`}
+                  >
+                    •{" "}
+                    {stats.isOverBudget
+                      ? `Melebihi bujet ${formatRupiah(
+                          Math.abs(stats.remainingBudget)
+                        )}`
+                      : `Sisa bujet ${formatRupiah(stats.remainingBudget)}`}
+                  </span>
+                )}
+              </span>
+              <span
+                className={`text-sm font-bold tabular-nums ${
+                  stats.isOverBudget ? "text-error" : "text-primary"
+                }`}
+              >
                 {formatRupiah(stats.totalEstimatedCost) || "Belum ada harga"}
               </span>
             </div>

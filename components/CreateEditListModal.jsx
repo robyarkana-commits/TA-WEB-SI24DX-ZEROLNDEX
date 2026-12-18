@@ -9,7 +9,8 @@ import {
   Bell, 
   AlertCircle, 
   CheckCircle,
-  Sparkles
+  Sparkles,
+  Wallet
 } from "lucide-react";
 
 import { formatReminderOffset } from "../lib/storage";
@@ -28,6 +29,7 @@ export default function CreateEditListModal({
   const [reminderOffset, setReminderOffset] = useState(15);
   const [isCustomOffset, setIsCustomOffset] = useState(false);
   const [customOffset, setCustomOffset] = useState("");
+  const [budgetLimit, setBudgetLimit] = useState("");
   
   const [errors, setErrors] = useState({});
 
@@ -55,6 +57,13 @@ export default function CreateEditListModal({
         setIsCustomOffset(true);
         setCustomOffset(String(savedOffset));
       }
+      setBudgetLimit(
+        initialData.budget_limit !== null &&
+          initialData.budget_limit !== undefined &&
+          Number(initialData.budget_limit) > 0
+          ? String(initialData.budget_limit)
+          : ""
+      );
     } else {
       // Default to today
       const today = new Date().toISOString().split("T")[0];
@@ -66,6 +75,7 @@ export default function CreateEditListModal({
       setReminderOffset(15);
       setIsCustomOffset(false);
       setCustomOffset("");
+      setBudgetLimit("");
     }
     setErrors({});
   }, [initialData, isOpen]);
@@ -106,6 +116,13 @@ export default function CreateEditListModal({
       }
     }
 
+    if (budgetLimit.trim() !== "") {
+      const parsedBudget = Number(budgetLimit);
+      if (isNaN(parsedBudget) || parsedBudget < 0) {
+        errs.budgetLimit = "Anggaran tidak boleh bernilai negatif";
+      }
+    }
+
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -118,6 +135,11 @@ export default function CreateEditListModal({
     e.preventDefault();
     if (!validate()) return;
 
+    const parsedBudget =
+      budgetLimit.trim() !== "" && Number(budgetLimit) > 0
+        ? Number(budgetLimit)
+        : null;
+
     onSave({
       list_id: initialData?.list_id || `list-${Date.now()}`,
       list_name: listName.trim(),
@@ -126,6 +148,7 @@ export default function CreateEditListModal({
       shopping_time: shoppingTime,
       reminder_enabled: reminderEnabled,
       reminder_offset_minutes: activeOffset,
+      budget_limit: parsedBudget,
       status: initialData?.status || "active",
       created_at: initialData?.created_at || new Date().toISOString(),
       items: initialData?.items || [],
@@ -283,7 +306,68 @@ export default function CreateEditListModal({
             </p>
           )}
 
-          {/* Field 5: Toggle Pengingat & Pilihan Waktu */}
+          {/* Field 5: Anggaran Maksimum (Opsional) */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
+                <Wallet className="w-3.5 h-3.5 text-primary" />
+                Anggaran Maksimum
+              </label>
+              <span className="text-[11px] text-text-secondary italic">
+                Opsional
+              </span>
+            </div>
+            <div className="relative flex items-center">
+              <span className="absolute left-3 text-xs font-bold text-text-secondary">
+                Rp
+              </span>
+              <input
+                type="number"
+                min="0"
+                step="5000"
+                value={budgetLimit}
+                onChange={(e) => {
+                  setBudgetLimit(e.target.value);
+                  if (errors.budgetLimit)
+                    setErrors({ ...errors, budgetLimit: null });
+                }}
+                placeholder="Kosongkan jika tanpa batas anggaran"
+                className={`w-full h-11 pl-9 pr-3.5 rounded-input text-xs bg-surface-container-low text-text-primary border ${
+                  errors.budgetLimit
+                    ? "border-error focus:ring-error"
+                    : "border-outline focus:border-primary"
+                } focus:outline-none focus:ring-1 focus:ring-primary transition-all tabular-nums`}
+              />
+            </div>
+            {errors.budgetLimit && (
+              <p className="text-[11px] text-error flex items-center gap-1">
+                <AlertCircle className="w-3 h-3" />
+                {errors.budgetLimit}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {[100000, 200000, 300000, 500000].map((val) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => {
+                    setBudgetLimit(String(val));
+                    if (errors.budgetLimit)
+                      setErrors({ ...errors, budgetLimit: null });
+                  }}
+                  className={`px-2.5 py-1 rounded-chip text-[11px] font-medium transition-colors ${
+                    Number(budgetLimit) === val
+                      ? "bg-primary text-white"
+                      : "bg-surface-container-high hover:bg-surface-container text-text-secondary"
+                  }`}
+                >
+                  Rp{val / 1000}rb
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Field 6: Toggle Pengingat & Pilihan Waktu */}
           <div className="p-3.5 rounded-xl bg-surface-container-low space-y-3 border border-outline/30">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">

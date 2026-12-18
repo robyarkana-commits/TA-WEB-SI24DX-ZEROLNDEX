@@ -17,6 +17,7 @@ import {
   Ban,
   RotateCcw,
   Edit3,
+  Wallet,
 } from "lucide-react";
 import {
   formatIndoDate,
@@ -312,6 +313,74 @@ export default function ListDetailView({
           </section>
         )}
 
+        {/* Budget Limit Indicator Card */}
+        {stats.budgetLimit !== null && (
+          <section
+            className={`rounded-2xl p-4 shadow-soft border space-y-2 ${
+              stats.isOverBudget
+                ? "bg-error-container/40 border-error/30"
+                : stats.isNearBudget
+                ? "bg-accent-container/40 border-accent/30"
+                : "bg-surface border-outline/50"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-text-primary">
+                <Wallet
+                  className={`w-4 h-4 ${
+                    stats.isOverBudget
+                      ? "text-error"
+                      : stats.isNearBudget
+                      ? "text-on-accent"
+                      : "text-primary"
+                  }`}
+                />
+                <span>Anggaran Maksimum</span>
+              </div>
+              <span className="text-xs font-bold text-text-primary tabular-nums">
+                {formatRupiah(stats.budgetLimit)}
+              </span>
+            </div>
+
+            <div className="w-full h-2 rounded-full bg-outline/70 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-300 ease-out ${
+                  stats.isOverBudget
+                    ? "bg-error"
+                    : stats.isNearBudget
+                    ? "bg-accent"
+                    : "bg-primary"
+                }`}
+                style={{ width: `${stats.budgetPercent}%` }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between text-xs">
+              <span
+                className={`font-semibold ${
+                  stats.isOverBudget
+                    ? "text-error"
+                    : stats.isNearBudget
+                    ? "text-on-accent"
+                    : "text-primary"
+                }`}
+              >
+                {stats.isOverBudget
+                  ? `Melebihi bujet ${formatRupiah(
+                      Math.abs(stats.remainingBudget)
+                    )}`
+                  : `Sisa bujet ${formatRupiah(stats.remainingBudget)}`}
+              </span>
+              <span className="text-[11px] font-medium text-text-secondary tabular-nums">
+                {Math.round(
+                  (stats.totalEstimatedCost / stats.budgetLimit) * 100
+                )}
+                % terpakai
+              </span>
+            </div>
+          </section>
+        )}
+
         {/* Items List Section */}
         {stats.totalItems === 0 ? (
           <div className="bg-surface rounded-2xl border border-outline/50 shadow-soft">
@@ -389,7 +458,11 @@ export default function ListDetailView({
               <span className="text-xs font-semibold text-text-secondary">
                 Total estimasi
               </span>
-              <span className="text-lg font-bold text-primary tabular-nums">
+              <span
+                className={`text-lg font-bold tabular-nums ${
+                  stats.isOverBudget ? "text-error" : "text-primary"
+                }`}
+              >
                 {stats.totalEstimatedCost > 0
                   ? formatRupiah(stats.totalEstimatedCost)
                   : "Belum ada harga"}
