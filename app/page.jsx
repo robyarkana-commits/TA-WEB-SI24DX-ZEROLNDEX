@@ -343,6 +343,9 @@ export default function BelanjaHarianApp() {
       reminder_enabled: true,
       created_at: new Date().toISOString(),
       completed_at: null,
+      reminder_triggered_at: null,
+      snoozed_until: null,
+      updated_at: undefined,
       items: (sourceList.items || []).map((item, idx) => ({
         ...item,
         item_id: `item-${Date.now()}-${idx}`,
