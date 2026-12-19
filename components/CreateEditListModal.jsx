@@ -105,7 +105,11 @@ export default function CreateEditListModal({
     }
 
     // EC-10: check if past date/time
-    if (shoppingDate && shoppingTime) {
+    const scheduleChanged =
+      !initialData ||
+      shoppingDate !== initialData.shopping_date ||
+      shoppingTime !== initialData.shopping_time;
+    if (scheduleChanged && shoppingDate && shoppingTime) {
       const [y, m, d] = shoppingDate.split("-").map(Number);
       const [hr, mn] = shoppingTime.split(":").map(Number);
       const scheduleTime = new Date(y, m - 1, d, hr, mn);
