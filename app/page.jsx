@@ -11,6 +11,7 @@ import {
   getAppSettings,
   saveAppSettings,
   formatIndoDate,
+  getLocalDateString,
   isReminderDue,
 } from "../lib/storage";
 
@@ -331,7 +332,7 @@ export default function BelanjaHarianApp() {
   };
 
   const handleDuplicateList = (sourceList) => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getLocalDateString();
     const newList = {
       ...sourceList,
       list_id: `list-${Date.now()}`,
@@ -467,7 +468,7 @@ export default function BelanjaHarianApp() {
     showToast("Data demo PRD berhasil direset!");
   };
 
-  const todayStr = formatIndoDate(new Date().toISOString().split("T")[0]);
+  const todayStr = formatIndoDate(getLocalDateString());
 
   const containerClass =
     settings.viewMode === "mobile-frame"
