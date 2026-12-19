@@ -13,7 +13,7 @@ import {
   Wallet
 } from "lucide-react";
 
-import { formatReminderOffset } from "../lib/storage";
+import { formatReminderOffset, getLocalDateString } from "../lib/storage";
 
 export default function CreateEditListModal({ 
   isOpen, 
@@ -66,7 +66,7 @@ export default function CreateEditListModal({
       );
     } else {
       // Default to today
-      const today = new Date().toISOString().split("T")[0];
+      const today = getLocalDateString();
       setListName("");
       setLocationName("");
       setShoppingDate(today);
