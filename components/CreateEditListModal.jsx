@@ -127,8 +127,9 @@ export default function CreateEditListModal({
     return Object.keys(errs).length === 0;
   };
 
+  const parsedCustom = parseInt(customOffset, 10);
   const activeOffset = isCustomOffset
-    ? Math.max(0, parseInt(customOffset, 10) || 15)
+    ? Number.isNaN(parsedCustom) ? 15 : Math.max(0, parsedCustom)
     : reminderOffset;
 
   const handleSubmit = (e) => {
