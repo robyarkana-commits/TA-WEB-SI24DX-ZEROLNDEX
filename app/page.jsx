@@ -23,6 +23,7 @@ import ShoppingListCard from "../components/ShoppingListCard";
 import EmptyState from "../components/EmptyState";
 import CreateEditListModal from "../components/CreateEditListModal";
 import ItemModal from "../components/ItemModal";
+import ActualPriceModal from "../components/ActualPriceModal";
 import ConfirmCompleteModal from "../components/ConfirmCompleteModal";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import NotificationPermissionModal from "../components/NotificationPermissionModal";
@@ -52,6 +53,7 @@ export default function BelanjaHarianApp() {
 
   const [itemModalOpen, setItemModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [actualPriceTarget, setActualPriceTarget] = useState(null); // { listId, item }
 
   const [completeModalOpen, setCompleteModalOpen] = useState(false);
   const [deleteModalState, setDeleteModalState] = useState({
@@ -350,6 +352,7 @@ export default function BelanjaHarianApp() {
         ...item,
         item_id: `item-${Date.now()}-${idx}`,
         is_purchased: false,
+        actual_price: undefined,
       })),
     };
     updateLists((prev) => [newList, ...prev]);
@@ -375,22 +378,40 @@ export default function BelanjaHarianApp() {
   };
 
   // CRUD: Items
-  const handleToggleItem = (listId, itemId) => {
-    updateLists((prev) =>
-      prev.map((l) => {
-        if (l.list_id !== listId) return l;
-        return {
-          ...l,
-          updated_at: new Date().toISOString(),
-          items: (l.items || []).map((item) =>
-            item.item_id === itemId
-              ? { ...item, is_purchased: !item.is_purchased }
-              : item
-          ),
-        };
-      })
-    );
-  };
+  const handleToggleItem = (listId, itemId, actualPrice = null) => {
+  updateLists((prev) =>
+    prev.map((l) => {
+      if (l.list_id !== listId) return l;
+      return {
+        ...l,
+        updated_at: new Date().toISOString(),
+        items: (l.items || []).map((item) => {
+          if (item.item_id !== itemId) return item;
+          const nowPurchased = !item.is_purchased;
+          const nextItem = { ...item, is_purchased: nowPurchased };
+          if (nowPurchased && actualPrice !== null) {
+            nextItem.actual_price = actualPrice;
+          } else if (!nowPurchased) {
+            delete nextItem.actual_price;
+          }
+          return nextItem;
+        }),
+      };
+    })
+  );
+};
+
+// Centang barang: tanya harga aktual dulu. Batal centang langsung dijalankan.
+const handleRequestToggleItem = (listId, itemId) => {
+  const list = lists.find((l) => l.list_id === listId);
+  const item = list?.items?.find((i) => i.item_id === itemId);
+  if (!item) return;
+  if (item.is_purchased) {
+    handleToggleItem(listId, itemId);
+  } else {
+    setActualPriceTarget({ listId, item });
+  }
+};
 
   const handleSaveItem = (itemData) => {
     if (!selectedListId) return;
@@ -400,7 +421,9 @@ export default function BelanjaHarianApp() {
         const items = l.items || [];
         const exists = items.some((i) => i.item_id === itemData.item_id);
         const nextItems = exists
-          ? items.map((i) => (i.item_id === itemData.item_id ? itemData : i))
+          ? items.map((i) =>
+          i.item_id === itemData.item_id ? { ...i, ...itemData } : i
+            )
           : [...items, itemData];
         return {
           ...l,
@@ -501,7 +524,7 @@ export default function BelanjaHarianApp() {
             setActiveTab("beranda");
             setSelectedListId(null);
           }}
-          onToggleItem={handleToggleItem}
+          onToggleItem={handleRequestToggleItem}
           onAddItem={() => {
             setEditingItem(null);
             setItemModalOpen(true);
@@ -726,6 +749,27 @@ export default function BelanjaHarianApp() {
         initialData={editingItem}
       />
 
+            <ActualPriceModal
+        isOpen={Boolean(actualPriceTarget)}
+        item={actualPriceTarget?.item || null}
+        onClose={() => setActualPriceTarget(null)}
+        onSave={(price) => {
+          handleToggleItem(
+            actualPriceTarget.listId,
+            actualPriceTarget.item.item_id,
+            price
+          );
+          setActualPriceTarget(null);
+        }}
+        onSkip={() => {
+          handleToggleItem(
+            actualPriceTarget.listId,
+            actualPriceTarget.item.item_id
+          );
+          setActualPriceTarget(null);
+        }}
+      />
+      
       <ConfirmCompleteModal
         isOpen={completeModalOpen}
         onClose={() => setCompleteModalOpen(false)}
