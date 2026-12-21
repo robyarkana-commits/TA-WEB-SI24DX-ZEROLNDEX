@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { 
   ShoppingBag, 
   RotateCcw, 
@@ -9,7 +9,8 @@ import {
   Bell, 
   Sparkles, 
   CheckCircle,
-  HelpCircle
+  Download,
+  Upload
 } from "lucide-react";
 
 export default function Header({ 
@@ -18,9 +19,25 @@ export default function Header({
   onResetDemo, 
   onTriggerNotification,
   onRequestPermission,
+  onExportBackup,
+  onImportBackup,
   notificationPermission
 }) {
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (onImportBackup) {
+        onImportBackup(String(ev.target?.result || ""));
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
 
   return (
     <header className="sticky top-0 w-full z-40 bg-surface/90 backdrop-blur-md border-b border-outline/50 shadow-soft">
@@ -101,6 +118,32 @@ export default function Header({
                       <span>Izin Notifikasi ({notificationPermission})</span>
                     </button>
 
+                    <div className="my-1 border-t border-outline/40" />
+
+                    <button
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        if (onExportBackup) onExportBackup();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-text-primary hover:bg-surface-container-low transition-colors"
+                    >
+                      <Download className="w-4 h-4 text-primary" />
+                      <span>Ekspor Backup (.json)</span>
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        setDropdownOpen(false);
+                        fileInputRef.current?.click();
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-text-primary hover:bg-surface-container-low transition-colors"
+                    >
+                      <Upload className="w-4 h-4 text-primary" />
+                      <span>Impor Backup (.json)</span>
+                    </button>
+
+                    <div className="my-1 border-t border-outline/40" />
+
                     <button
                       onClick={() => {
                         setDropdownOpen(false);
@@ -117,6 +160,13 @@ export default function Header({
                 </div>
               </>
             )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleFileChange}
+              className="hidden"
+            />
           </div>
         </div>
       </div>

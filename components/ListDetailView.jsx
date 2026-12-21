@@ -18,6 +18,8 @@ import {
   RotateCcw,
   Edit3,
   Wallet,
+  Copy,
+  MessageCircle,
 } from "lucide-react";
 import {
   formatIndoDate,
@@ -25,6 +27,7 @@ import {
   calculateListStats,
   calculateReminderTime,
   formatReminderOffset,
+  formatListAsWhatsAppText,
 } from "../lib/storage";
 import EmptyState from "./EmptyState";
 
@@ -41,6 +44,7 @@ export default function ListDetailView({
   onDeleteList,
   onCompleteList,
   onToggleReminder,
+  onCopyWhatsApp,
   notificationPermission,
   onOpenNotificationPermission,
 }) {
@@ -114,6 +118,35 @@ export default function ListDetailView({
                   >
                     <Edit3 className="w-4 h-4 text-primary" />
                     <span>Edit Daftar &amp; Jadwal</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      if (onCopyWhatsApp) onCopyWhatsApp(list);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-text-primary hover:bg-surface-container-low transition-colors"
+                  >
+                    <Copy className="w-4 h-4 text-primary" />
+                    <span>Salin Teks Checklist</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      const text = formatListAsWhatsAppText(list);
+                      window.open(
+                        `https://wa.me/?text=${encodeURIComponent(text)}`,
+                        "_blank",
+                        "noopener,noreferrer"
+                      );
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-primary hover:bg-primary-container/40 transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4 text-primary" />
+                    <span>Kirim ke WhatsApp</span>
                   </button>
 
                   {!isCancelled ? (

@@ -13,6 +13,8 @@ import {
   formatIndoDate,
   getLocalDateString,
   isReminderDue,
+  formatListAsWhatsAppText,
+  parseBackupJson,
 } from "../lib/storage";
 
 import Header from "../components/Header";
@@ -494,6 +496,63 @@ const handleRequestToggleItem = (listId, itemId) => {
     showToast("Data demo PRD berhasil direset!");
   };
 
+  const handleCopyWhatsApp = async (list) => {
+    const text = formatListAsWhatsAppText(list);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+      showToast("Teks checklist disalin! Siap ditempel ke WhatsApp.");
+    } catch {
+      showToast("Gagal menyalin teks ke clipboard", "info");
+    }
+  };
+
+  const handleExportBackup = () => {
+    try {
+      const payload = {
+        version: 1,
+        app: "Belanja Harian",
+        exported_at: new Date().toISOString(),
+        lists,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `belanja-harian-backup-${getLocalDateString()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON berhasil diunduh!");
+    } catch {
+      showToast("Gagal mengekspor backup JSON", "info");
+    }
+  };
+
+  const handleImportBackup = (jsonText) => {
+    const result = parseBackupJson(jsonText);
+    if (!result.ok) {
+      showToast(result.error, "info");
+      return;
+    }
+    updateLists(result.lists);
+    setCurrentView("beranda");
+    setActiveTab("beranda");
+    setSelectedListId(null);
+    showToast(`Backup berhasil dipulihkan (${result.lists.length} daftar)!`);
+  };
+
   const todayStr = formatIndoDate(getLocalDateString());
 
   const containerClass =
@@ -547,6 +606,7 @@ const handleRequestToggleItem = (listId, itemId) => {
           }
           onCompleteList={() => setCompleteModalOpen(true)}
           onToggleReminder={handleToggleReminder}
+          onCopyWhatsApp={handleCopyWhatsApp}
           notificationPermission={settings.notificationPermission}
           onOpenNotificationPermission={() => setPermModalOpen(true)}
         />
@@ -574,6 +634,8 @@ const handleRequestToggleItem = (listId, itemId) => {
             onResetDemo={handleResetDemo}
             onTriggerNotification={handleTriggerNotification}
             onRequestPermission={() => setPermModalOpen(true)}
+            onExportBackup={handleExportBackup}
+            onImportBackup={handleImportBackup}
             notificationPermission={settings.notificationPermission}
           />
 
