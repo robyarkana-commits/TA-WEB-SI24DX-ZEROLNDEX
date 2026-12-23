@@ -516,31 +516,6 @@ const handleRequestToggleItem = (listId, itemId) => {
     }
   };
 
-  const handleExportBackup = () => {
-    try {
-      const payload = {
-        version: 1,
-        app: "Belanja Harian",
-        exported_at: new Date().toISOString(),
-        lists,
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {
-        type: "application/json",
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `belanja-harian-backup-${getLocalDateString()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("Backup JSON berhasil diunduh!");
-    } catch {
-      showToast("Gagal mengekspor backup JSON", "info");
-    }
-  };
-
   const handleImportBackup = (jsonText) => {
     const result = parseBackupJson(jsonText);
     if (!result.ok) {
@@ -647,7 +622,6 @@ const handleRequestToggleItem = (listId, itemId) => {
               }}
               onTriggerNotification={handleTriggerNotification}
               onRequestPermission={() => setPermModalOpen(true)}
-              onExportBackup={handleExportBackup}
               onImportBackup={handleImportBackup}
               onResetDemo={handleResetDemo}
               notificationPermission={settings.notificationPermission}
@@ -665,7 +639,6 @@ const handleRequestToggleItem = (listId, itemId) => {
               onResetDemo={handleResetDemo}
               onTriggerNotification={handleTriggerNotification}
               onRequestPermission={() => setPermModalOpen(true)}
-              onExportBackup={handleExportBackup}
               onImportBackup={handleImportBackup}
               notificationPermission={settings.notificationPermission}
             />

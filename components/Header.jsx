@@ -8,7 +8,6 @@ import {
   Bell,
   SlidersHorizontal,
   CheckCircle2,
-  Download,
   Upload,
 } from "lucide-react";
 
@@ -18,7 +17,6 @@ export default function Header({
   onResetDemo,
   onTriggerNotification,
   onRequestPermission,
-  onExportBackup,
   onImportBackup,
   notificationPermission,
 }) {
@@ -101,12 +99,6 @@ export default function Header({
                 </button>
               </li>
               <div className="divider my-1" />
-              <li>
-                <button type="button" onClick={onExportBackup}>
-                  <Download className="w-4 h-4" />
-                  <span>Ekspor Backup (.json)</span>
-                </button>
-              </li>
               <li>
                 <button
                   type="button"

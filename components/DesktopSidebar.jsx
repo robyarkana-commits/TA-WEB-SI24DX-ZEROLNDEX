@@ -8,7 +8,6 @@ import {
   Plus,
   Bell,
   CheckCircle2,
-  Download,
   Upload,
   RotateCcw,
   Smartphone,
@@ -21,7 +20,6 @@ export default function DesktopSidebar({
   onCreateNew,
   onTriggerNotification,
   onRequestPermission,
-  onExportBackup,
   onImportBackup,
   onResetDemo,
   notificationPermission,
@@ -132,12 +130,6 @@ export default function DesktopSidebar({
               <span className="truncate">
                 Izin ({notificationPermission})
               </span>
-            </button>
-          </li>
-          <li>
-            <button type="button" onClick={onExportBackup}>
-              <Download className="w-4 h-4" />
-              <span>Ekspor Backup (.json)</span>
             </button>
           </li>
           <li>
