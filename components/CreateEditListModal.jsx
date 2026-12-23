@@ -1,25 +1,24 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { 
-  X, 
-  Store, 
-  Calendar, 
-  Clock, 
-  Bell, 
-  AlertCircle, 
-  CheckCircle,
-  Sparkles,
-  Wallet
+import {
+  X,
+  Store,
+  Calendar,
+  Clock,
+  Bell,
+  AlertCircle,
+  CheckCircle2,
+  ClipboardList,
+  Wallet,
 } from "lucide-react";
-
 import { formatReminderOffset, getLocalDateString } from "../lib/storage";
 
-export default function CreateEditListModal({ 
-  isOpen, 
-  onClose, 
-  onSave, 
-  initialData = null 
+export default function CreateEditListModal({
+  isOpen,
+  onClose,
+  onSave,
+  initialData = null,
 }) {
   const [listName, setListName] = useState("");
   const [locationName, setLocationName] = useState("");
@@ -30,7 +29,6 @@ export default function CreateEditListModal({
   const [isCustomOffset, setIsCustomOffset] = useState(false);
   const [customOffset, setCustomOffset] = useState("");
   const [budgetLimit, setBudgetLimit] = useState("");
-  
   const [errors, setErrors] = useState({});
 
   const offsetOptions = [
@@ -65,7 +63,6 @@ export default function CreateEditListModal({
           : ""
       );
     } else {
-      // Default to today
       const today = getLocalDateString();
       setListName("");
       setLocationName("");
@@ -104,7 +101,6 @@ export default function CreateEditListModal({
       errs.shoppingTime = "Waktu belanja wajib ditentukan";
     }
 
-    // EC-10: check if past date/time
     const scheduleChanged =
       !initialData ||
       shoppingDate !== initialData.shopping_date ||
@@ -114,7 +110,6 @@ export default function CreateEditListModal({
       const [hr, mn] = shoppingTime.split(":").map(Number);
       const scheduleTime = new Date(y, m - 1, d, hr, mn);
       const now = new Date();
-      // Allow slight 5 min margin
       if (scheduleTime < new Date(now.getTime() - 5 * 60000)) {
         errs.schedule = "Jadwal tidak boleh di waktu yang sudah lewat";
       }
@@ -133,7 +128,9 @@ export default function CreateEditListModal({
 
   const parsedCustom = parseInt(customOffset, 10);
   const activeOffset = isCustomOffset
-    ? Number.isNaN(parsedCustom) ? 15 : Math.max(0, parsedCustom)
+    ? Number.isNaN(parsedCustom)
+      ? 15
+      : Math.max(0, parsedCustom)
     : reminderOffset;
 
   const handleSubmit = (e) => {
@@ -162,44 +159,46 @@ export default function CreateEditListModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs transition-opacity duration-200">
-      <div 
-        className="w-full max-w-[420px] bg-surface rounded-t-[24px] sm:rounded-2xl shadow-sheet max-h-[92vh] flex flex-col overflow-hidden animate-in slide-in-from-bottom duration-250"
-      >
-        {/* Top Drag Handle (Mobile UX) */}
-        <div className="w-full flex items-center justify-center pt-2.5 pb-1">
-          <div className="w-10 h-1 rounded-full bg-surface-variant" />
-        </div>
-
-        {/* Modal Header */}
-        <div className="px-5 py-2.5 flex items-center justify-between border-b border-outline/30">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-primary">
-              <Sparkles className="w-4 h-4" />
+    <dialog className="modal modal-open modal-bottom sm:modal-middle" open>
+      <div className="modal-box bg-base-100 border border-base-300 p-0 max-w-lg max-h-[92vh] flex flex-col">
+        {/* Header */}
+        <div className="px-5 py-4 flex items-center justify-between border-b border-base-300 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+              <ClipboardList className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-text-primary">
+              <h2 className="text-base font-bold tracking-tight text-base-content">
                 {initialData ? "Edit Daftar Belanja" : "Buat Daftar Belanja"}
               </h2>
-              <p className="text-[11px] text-text-secondary">
-                {initialData ? "Perbarui informasi tujuan dan jadwal" : "Rencanakan lokasi & jadwal belanjamu"}
+              <p className="text-xs text-base-content/60">
+                {initialData
+                  ? "Perbarui informasi tujuan dan jadwal"
+                  : "Rencanakan lokasi & jadwal belanjamu"}
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:bg-surface-container transition-colors"
+            aria-label="Tutup"
+            className="btn btn-ghost btn-sm btn-circle"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="px-5 py-4 overflow-y-auto space-y-4 no-scrollbar flex-1">
-          {/* Field 1: Nama Daftar */}
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
-              Nama daftar belanja <span className="text-error">*</span>
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit}
+          className="p-5 overflow-y-auto space-y-4 flex-1"
+        >
+          {/* Nama Daftar */}
+          <div className="form-control gap-1.5">
+            <label className="label p-0">
+              <span className="label-text text-xs font-semibold">
+                Nama daftar belanja <span className="text-error">*</span>
+              </span>
             </label>
             <input
               type="text"
@@ -208,50 +207,50 @@ export default function CreateEditListModal({
                 setListName(e.target.value);
                 if (errors.listName) setErrors({ ...errors, listName: null });
               }}
-              placeholder="contoh: Belanja Mingguan Dapur, Kebutuhan Kos"
-              className={`w-full h-11 px-3.5 rounded-input text-xs bg-surface-container-low text-text-primary border ${
-                errors.listName ? "border-error focus:ring-error" : "border-outline focus:border-primary"
-              } focus:outline-none focus:ring-1 focus:ring-primary transition-all`}
+              placeholder="contoh: Belanja Mingguan Dapur"
+              className={`input input-bordered input-md w-full text-sm bg-base-100 ${
+                errors.listName ? "input-error" : ""
+              }`}
             />
             {errors.listName && (
-              <p className="text-[11px] text-error flex items-center gap-1 mt-0.5">
-                <AlertCircle className="w-3 h-3" />
-                {errors.listName}
+              <p className="text-xs text-error flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>{errors.listName}</span>
               </p>
             )}
           </div>
 
-          {/* Field 2: Lokasi Belanja */}
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
-              Lokasi tujuan belanja <span className="text-error">*</span>
+          {/* Lokasi */}
+          <div className="form-control gap-1.5">
+            <label className="label p-0">
+              <span className="label-text text-xs font-semibold">
+                Lokasi tujuan belanja <span className="text-error">*</span>
+              </span>
             </label>
-            <span className="text-[11px] text-text-secondary block">
-              Ketik bebas nama toko atau pasar (tanpa peta / GPS)
-            </span>
-            <div className="relative flex items-center">
-              <Store className="w-4 h-4 text-text-secondary absolute left-3 pointer-events-none" />
+            <label
+              className={`input input-bordered input-md flex items-center gap-2 bg-base-100 ${
+                errors.locationName ? "input-error" : ""
+              }`}
+            >
+              <Store className="w-4 h-4 text-base-content/50 shrink-0" />
               <input
                 type="text"
                 value={locationName}
                 onChange={(e) => {
                   setLocationName(e.target.value);
-                  if (errors.locationName) setErrors({ ...errors, locationName: null });
+                  if (errors.locationName)
+                    setErrors({ ...errors, locationName: null });
                 }}
-                placeholder="contoh: Pasar Tradisional, Superindo, Alfamart"
-                className={`w-full h-11 pl-9 pr-3.5 rounded-input text-xs bg-surface-container-low text-text-primary border ${
-                  errors.locationName ? "border-error focus:ring-error" : "border-outline focus:border-primary"
-                } focus:outline-none focus:ring-1 focus:ring-primary transition-all`}
+                placeholder="contoh: Pasar Tugu, Superindo"
+                className="grow text-sm"
               />
-            </div>
+            </label>
             {errors.locationName && (
-              <p className="text-[11px] text-error flex items-center gap-1 mt-0.5">
-                <AlertCircle className="w-3 h-3" />
-                {errors.locationName}
+              <p className="text-xs text-error flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>{errors.locationName}</span>
               </p>
             )}
-
-            {/* Quick Pick Location Chips */}
             <div className="flex flex-wrap gap-1.5 pt-1">
               {quickLocations.map((loc) => (
                 <button
@@ -259,9 +258,10 @@ export default function CreateEditListModal({
                   type="button"
                   onClick={() => {
                     setLocationName(loc);
-                    if (errors.locationName) setErrors({ ...errors, locationName: null });
+                    if (errors.locationName)
+                      setErrors({ ...errors, locationName: null });
                   }}
-                  className="px-2.5 py-1 rounded-chip bg-surface-container-high hover:bg-surface-container text-text-secondary text-[11px] font-medium transition-colors"
+                  className="btn btn-xs bg-base-200 hover:bg-base-300 border-base-300 font-medium"
                 >
                   + {loc}
                 </button>
@@ -269,12 +269,16 @@ export default function CreateEditListModal({
             </div>
           </div>
 
-          {/* Field 3 & 4: Tanggal & Waktu */}
+          {/* Tanggal & Waktu */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-primary" />
-                Tanggal belanja <span className="text-error">*</span>
+            <div className="form-control gap-1.5">
+              <label className="label p-0">
+                <span className="label-text text-xs font-semibold flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5 text-primary" />
+                  <span>
+                    Tanggal <span className="text-error">*</span>
+                  </span>
+                </span>
               </label>
               <input
                 type="date"
@@ -283,14 +287,18 @@ export default function CreateEditListModal({
                   setShoppingDate(e.target.value);
                   if (errors.schedule) setErrors({ ...errors, schedule: null });
                 }}
-                className="w-full h-11 px-3 rounded-input text-xs bg-surface-container-low text-text-primary border border-outline focus:border-primary focus:outline-none transition-all"
+                className="input input-bordered input-md w-full text-xs sm:text-sm bg-base-100"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-semibold text-text-primary flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-primary" />
-                Waktu belanja <span className="text-error">*</span>
+            <div className="form-control gap-1.5">
+              <label className="label p-0">
+                <span className="label-text text-xs font-semibold flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5 text-primary" />
+                  <span>
+                    Waktu <span className="text-error">*</span>
+                  </span>
+                </span>
               </label>
               <input
                 type="time"
@@ -299,111 +307,89 @@ export default function CreateEditListModal({
                   setShoppingTime(e.target.value);
                   if (errors.schedule) setErrors({ ...errors, schedule: null });
                 }}
-                className="w-full h-11 px-3 rounded-input text-xs bg-surface-container-low text-text-primary border border-outline focus:border-primary focus:outline-none transition-all"
+                className="input input-bordered input-md w-full text-xs sm:text-sm bg-base-100"
               />
             </div>
           </div>
 
           {errors.schedule && (
-            <p className="text-[11px] text-error flex items-center gap-1">
-              <AlertCircle className="w-3 h-3" />
-              {errors.schedule}
-            </p>
+            <div className="alert alert-error py-2 px-3 text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errors.schedule}</span>
+            </div>
           )}
 
-          {/* Field 5: Anggaran Maksimum (Opsional) */}
-          <div className="space-y-1.5">
+          {/* Batas Anggaran */}
+          <div className="form-control gap-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-text-primary flex items-center gap-1.5">
-                <Wallet className="w-3.5 h-3.5 text-primary" />
-                Anggaran Maksimum
+              <label className="label p-0">
+                <span className="label-text text-xs font-semibold flex items-center gap-1">
+                  <Wallet className="w-3.5 h-3.5 text-primary" />
+                  <span>Batas Anggaran</span>
+                </span>
               </label>
-              <span className="text-[11px] text-text-secondary italic">
-                Opsional
-              </span>
+              <span className="text-xs text-base-content/50">Opsional</span>
             </div>
-            <div className="relative flex items-center">
-              <span className="absolute left-3 text-xs font-bold text-text-secondary">
+            <label
+              className={`input input-bordered input-md flex items-center gap-2 bg-base-100 ${
+                errors.budgetLimit ? "input-error" : ""
+              }`}
+            >
+              <span className="text-xs font-mono font-semibold text-base-content/60">
                 Rp
               </span>
               <input
                 type="number"
                 min="0"
-                step="5000"
+                inputMode="numeric"
                 value={budgetLimit}
                 onChange={(e) => {
                   setBudgetLimit(e.target.value);
                   if (errors.budgetLimit)
                     setErrors({ ...errors, budgetLimit: null });
                 }}
-                placeholder="Kosongkan jika tanpa batas anggaran"
-                className={`w-full h-11 pl-9 pr-3.5 rounded-input text-xs bg-surface-container-low text-text-primary border ${
-                  errors.budgetLimit
-                    ? "border-error focus:ring-error"
-                    : "border-outline focus:border-primary"
-                } focus:outline-none focus:ring-1 focus:ring-primary transition-all tabular-nums`}
+                placeholder="contoh: 200000"
+                className="grow text-sm font-mono tabular-nums"
               />
-            </div>
+            </label>
             {errors.budgetLimit && (
-              <p className="text-[11px] text-error flex items-center gap-1">
-                <AlertCircle className="w-3 h-3" />
-                {errors.budgetLimit}
+              <p className="text-xs text-error flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5" />
+                <span>{errors.budgetLimit}</span>
               </p>
             )}
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {[100000, 200000, 300000, 500000].map((val) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => {
-                    setBudgetLimit(String(val));
-                    if (errors.budgetLimit)
-                      setErrors({ ...errors, budgetLimit: null });
-                  }}
-                  className={`px-2.5 py-1 rounded-chip text-[11px] font-medium transition-colors ${
-                    Number(budgetLimit) === val
-                      ? "bg-primary text-white"
-                      : "bg-surface-container-high hover:bg-surface-container text-text-secondary"
-                  }`}
-                >
-                  Rp{val / 1000}rb
-                </button>
-              ))}
-            </div>
           </div>
 
-          {/* Field 6: Toggle Pengingat & Pilihan Waktu */}
-          <div className="p-3.5 rounded-xl bg-surface-container-low space-y-3 border border-outline/30">
-            <div className="flex items-center justify-between">
+          {/* Pengingat */}
+          <div className="bg-base-200 rounded-xl p-3.5 border border-base-300 space-y-3">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-primary">
-                  <Bell className="w-4 h-4 fill-primary" />
-                </div>
+                <Bell
+                  className={`w-4 h-4 ${
+                    reminderEnabled ? "text-primary" : "text-base-content/40"
+                  }`}
+                />
                 <div>
-                  <span className="text-xs font-semibold text-text-primary block">
-                    Aktifkan Pengingat
-                  </span>
-                  <span className="text-[11px] text-text-secondary">
+                  <p className="text-xs font-semibold text-base-content">
+                    Pengingat Jadwal
+                  </p>
+                  <p className="text-xs text-base-content/60">
                     {reminderEnabled
                       ? formatReminderOffset(activeOffset)
-                      : "Pengingat tidak aktif"}
-                  </span>
+                      : "Pengingat dimatikan"}
+                  </p>
                 </div>
               </div>
-
               <input
                 type="checkbox"
                 checked={reminderEnabled}
                 onChange={(e) => setReminderEnabled(e.target.checked)}
-                className="toggle toggle-success"
+                className="toggle toggle-primary toggle-sm"
               />
             </div>
 
             {reminderEnabled && (
-              <div className="pt-2.5 border-t border-outline/40 space-y-2">
-                <span className="text-[11px] font-medium text-text-secondary block">
-                  Kapan ingin diingatkan?
-                </span>
+              <div className="pt-2 border-t border-base-300 space-y-2">
                 <div className="flex flex-wrap gap-1.5">
                   {offsetOptions.map((opt) => (
                     <button
@@ -413,10 +399,10 @@ export default function CreateEditListModal({
                         setIsCustomOffset(false);
                         setReminderOffset(opt.value);
                       }}
-                      className={`px-2.5 py-1 rounded-chip text-[11px] font-semibold transition-colors ${
+                      className={`btn btn-xs ${
                         !isCustomOffset && reminderOffset === opt.value
-                          ? "bg-primary text-white shadow-xs"
-                          : "bg-surface-container-high text-text-secondary hover:bg-surface-container"
+                          ? "btn-primary"
+                          : "bg-base-100 border-base-300"
                       }`}
                     >
                       {opt.label}
@@ -425,10 +411,10 @@ export default function CreateEditListModal({
                   <button
                     type="button"
                     onClick={() => setIsCustomOffset(true)}
-                    className={`px-2.5 py-1 rounded-chip text-[11px] font-semibold transition-colors ${
+                    className={`btn btn-xs ${
                       isCustomOffset
-                        ? "bg-primary text-white shadow-xs"
-                        : "bg-surface-container-high text-text-secondary hover:bg-surface-container"
+                        ? "btn-primary"
+                        : "bg-base-100 border-base-300"
                     }`}
                   >
                     Kustom
@@ -436,7 +422,7 @@ export default function CreateEditListModal({
                 </div>
 
                 {isCustomOffset && (
-                  <div className="flex items-center gap-2 pt-0.5">
+                  <div className="flex items-center gap-2">
                     <input
                       type="number"
                       min="0"
@@ -444,10 +430,10 @@ export default function CreateEditListModal({
                       value={customOffset}
                       onChange={(e) => setCustomOffset(e.target.value)}
                       placeholder="15"
-                      className="w-20 h-8 px-2.5 rounded-lg text-xs bg-surface border border-outline focus:border-primary focus:outline-none text-text-primary text-center tabular-nums"
+                      className="input input-bordered input-xs w-24 font-mono text-center bg-base-100"
                     />
-                    <span className="text-[11px] text-text-secondary">
-                      menit sebelum jadwal belanja
+                    <span className="text-xs text-base-content/65">
+                      menit sebelum jadwal
                     </span>
                   </div>
                 )}
@@ -455,28 +441,30 @@ export default function CreateEditListModal({
             )}
           </div>
 
-          <p className="text-[11px] text-text-secondary italic">
-            * Barang belanjaan dapat ditambahkan secara fleksibel setelah daftar dibuat.
-          </p>
-
-          {/* Action Buttons */}
-          <div className="pt-2 flex items-center gap-2">
+          {/* Actions */}
+          <div className="grid grid-cols-2 gap-2 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 h-11 rounded-button bg-surface-container text-text-secondary hover:text-text-primary text-xs font-semibold transition-colors"
+              className="btn btn-ghost bg-base-200 hover:bg-base-300 text-xs font-semibold"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="flex-1 h-11 rounded-button bg-primary text-white text-xs font-semibold hover:bg-primary-light active:scale-95 transition-all shadow-soft"
+              className="btn btn-primary text-xs font-semibold gap-1.5"
             >
-              {initialData ? "Simpan Perubahan" : "Simpan Daftar"}
+              <CheckCircle2 className="w-4 h-4" />
+              <span>{initialData ? "Simpan Perubahan" : "Buat Daftar"}</span>
             </button>
           </div>
         </form>
       </div>
-    </div>
+      <form method="dialog" className="modal-backdrop">
+        <button type="button" onClick={onClose}>
+          close
+        </button>
+      </form>
+    </dialog>
   );
 }

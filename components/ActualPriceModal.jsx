@@ -36,55 +36,52 @@ export default function ActualPriceModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs transition-opacity duration-200">
-      <div className="w-full max-w-[420px] bg-surface rounded-t-[24px] sm:rounded-2xl shadow-sheet overflow-hidden animate-in slide-in-from-bottom duration-250">
-        {/* Drag handle */}
-        <div className="w-full flex items-center justify-center pt-2.5 pb-1">
-          <div className="w-10 h-1 rounded-full bg-surface-variant" />
-        </div>
-
+    <dialog className="modal modal-open modal-bottom sm:modal-middle" open>
+      <div className="modal-box bg-base-100 border border-base-300 p-0 max-w-md">
         {/* Header */}
-        <div className="px-5 py-2.5 flex items-center justify-between border-b border-outline/30">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-primary">
+        <div className="px-5 py-4 flex items-center justify-between border-b border-base-300">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
               <Wallet className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-text-primary">
-                Harga sebenarnya
+              <h2 className="text-base font-bold tracking-tight text-base-content">
+                Harga Sebenarnya
               </h2>
-              <p className="text-[11px] text-text-secondary">
-                Opsional, untuk dibandingkan dengan estimasi
+              <p className="text-xs text-base-content/60">
+                Opsional, untuk perbandingan dengan estimasi
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Batal centang"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:bg-surface-container transition-colors"
+            aria-label="Tutup"
+            className="btn btn-ghost btn-sm btn-circle"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <form onSubmit={handleSubmit} className="px-5 py-4 space-y-4">
-          <div>
-            <p className="text-sm font-semibold text-text-primary">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+          <div className="bg-base-200 rounded-lg px-3.5 py-2.5 border border-base-300">
+            <p className="text-sm font-semibold text-base-content">
               {item.item_name}
             </p>
-            <p className="text-xs text-text-secondary mt-0.5">
+            <p className="text-xs text-base-content/65 font-mono tabular-nums mt-0.5">
               {qtyLabel} {item.unit}
             </p>
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-text-primary">
-              Harga per {item.unit}
+          <div className="form-control gap-1.5">
+            <label className="label p-0">
+              <span className="label-text text-xs font-semibold">
+                Harga per {item.unit}
+              </span>
             </label>
-            <div className="relative flex items-center">
-              <span className="absolute left-3 text-xs font-bold text-text-secondary">
+            <label className="input input-bordered input-md flex items-center gap-2 bg-base-100">
+              <span className="text-xs font-mono font-semibold text-base-content/60">
                 Rp
               </span>
               <input
@@ -95,39 +92,42 @@ export default function ActualPriceModal({
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="contoh: 15000"
-                className="w-full h-11 pl-9 pr-3.5 rounded-input text-xs bg-surface-container-low text-text-primary border border-outline focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all tabular-nums"
+                className="grow text-sm font-mono tabular-nums"
               />
-            </div>
+            </label>
             {total !== null && (
-              <p className="text-[11px] text-text-secondary">
+              <p className="text-xs text-base-content/65 font-mono tabular-nums">
                 Total: {formatRupiah(total)}
               </p>
             )}
             {price.trim() !== "" && !isValid && (
-              <p className="text-[11px] text-error">
-                Harga tidak boleh negatif
-              </p>
+              <p className="text-xs text-error">Harga tidak boleh negatif</p>
             )}
           </div>
 
-          <div className="flex items-center gap-2 pt-1">
+          <div className="modal-action mt-2 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={onSkip}
-              className="flex-1 h-11 rounded-button bg-surface-container text-text-secondary hover:text-text-primary text-xs font-semibold transition-colors"
+              className="btn btn-ghost bg-base-200 hover:bg-base-300 text-xs font-semibold"
             >
               Lewati
             </button>
             <button
               type="submit"
               disabled={!isValid}
-              className="flex-1 h-11 rounded-button bg-primary text-white text-xs font-semibold hover:bg-primary-light active:scale-95 transition-all shadow-soft disabled:opacity-50 disabled:active:scale-100"
+              className="btn btn-primary text-xs font-semibold"
             >
               Simpan
             </button>
           </div>
         </form>
       </div>
-    </div>
+      <form method="dialog" className="modal-backdrop">
+        <button type="button" onClick={onClose}>
+          close
+        </button>
+      </form>
+    </dialog>
   );
 }

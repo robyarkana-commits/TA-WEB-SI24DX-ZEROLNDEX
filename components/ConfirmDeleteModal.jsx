@@ -15,79 +15,74 @@ export default function ConfirmDeleteModal({
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center px-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      className="modal modal-open"
+      open
       aria-labelledby="delete-dialog-title"
     >
-      <div className="w-full max-w-[330px] bg-surface rounded-[20px] p-5 shadow-xl relative overflow-hidden animate-in zoom-in-95 duration-150">
-        {/* Decorative top glow */}
-        <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full bg-error-container/60 blur-xl pointer-events-none" />
+      <div className="modal-box bg-base-100 border border-base-300 max-w-sm p-5 text-center space-y-4">
+        <div className="w-12 h-12 rounded-xl bg-error/10 text-error flex items-center justify-center mx-auto">
+          <Trash2 className="w-6 h-6" />
+        </div>
 
-        <div className="flex flex-col items-center text-center gap-3.5 relative z-10">
-          {/* Danger Icon */}
-          <div className="w-14 h-14 rounded-full bg-error-container flex items-center justify-center text-error shadow-xs">
-            <Trash2 className="w-7 h-7" />
-          </div>
-
-          {/* Text Hierarchy */}
-          <div className="space-y-1.5">
-            <h2
-              id="delete-dialog-title"
-              className="text-base font-bold text-text-primary"
-            >
-              {title}
-            </h2>
-            {isItem ? (
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Barang{" "}
-                <span className="font-semibold text-text-primary">
-                  &ldquo;{targetName}&rdquo;
-                </span>{" "}
-                akan dihapus dari daftar ini dan total estimasi akan dihitung ulang.
-              </p>
-            ) : (
-              <p className="text-xs text-text-secondary leading-relaxed">
-                Daftar{" "}
-                <span className="font-semibold text-text-primary">
-                  &ldquo;{targetName}&rdquo;
-                </span>{" "}
-                dan pengingat terkait akan dihapus. Tindakan ini tidak dapat dibatalkan.
-              </p>
-            )}
-          </div>
-
-          {/* Meta capsule for list deletion */}
-          {!isItem && (
-            <div className="w-full py-2 px-3 rounded-xl bg-surface-container-low flex items-center justify-center gap-1.5 text-text-secondary text-[11px]">
-              <Info className="w-3.5 h-3.5 text-accent shrink-0" />
-              <span>{itemCount} barang &amp; pengingat terkait akan dihapus</span>
-            </div>
+        <div className="space-y-1.5">
+          <h2
+            id="delete-dialog-title"
+            className="text-base font-bold tracking-tight text-base-content"
+          >
+            {title}
+          </h2>
+          {isItem ? (
+            <p className="text-xs text-base-content/70 leading-relaxed">
+              Barang{" "}
+              <span className="font-semibold text-base-content">
+                &ldquo;{targetName}&rdquo;
+              </span>{" "}
+              akan dihapus dari daftar ini dan total estimasi dihitung ulang.
+            </p>
+          ) : (
+            <p className="text-xs text-base-content/70 leading-relaxed">
+              Daftar{" "}
+              <span className="font-semibold text-base-content">
+                &ldquo;{targetName}&rdquo;
+              </span>{" "}
+              dan pengingat terkait akan dihapus permanen.
+            </p>
           )}
+        </div>
 
-          {/* Action Buttons */}
-          <div className="w-full grid grid-cols-2 gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-11 rounded-button bg-surface-container text-text-primary hover:bg-surface-container-high text-xs font-semibold transition-colors"
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                onConfirm();
-                onClose();
-              }}
-              className="h-11 rounded-button bg-error text-on-error hover:opacity-90 active:scale-95 text-xs font-semibold transition-all shadow-xs"
-            >
-              {isItem ? "Hapus Barang" : "Hapus"}
-            </button>
+        {!isItem && (
+          <div className="alert bg-base-200 border border-base-300 py-2 px-3 text-xs text-base-content/70 justify-center">
+            <Info className="w-4 h-4 text-warning shrink-0" />
+            <span>{itemCount} barang &amp; pengingat akan dihapus</span>
           </div>
+        )}
+
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="btn btn-ghost bg-base-200 hover:bg-base-300 text-xs font-semibold"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onConfirm();
+              onClose();
+            }}
+            className="btn btn-error text-xs font-semibold"
+          >
+            {isItem ? "Hapus Barang" : "Hapus"}
+          </button>
         </div>
       </div>
-    </div>
+      <form method="dialog" className="modal-backdrop">
+        <button type="button" onClick={onClose}>
+          close
+        </button>
+      </form>
+    </dialog>
   );
 }

@@ -36,34 +36,29 @@ export default function NotificationMockupModal({
   const previewItems = (list.items || []).slice(0, 3);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-start pt-6 px-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
-      role="dialog"
-      aria-modal="true"
-    >
-      {/* Android Lockscreen / Heads-Up Notification Card */}
-      <div className="w-full max-w-[390px] bg-surface rounded-2xl shadow-2xl border border-outline/60 overflow-hidden animate-in slide-in-from-top duration-250">
-        {/* Notification Header */}
+    <dialog className="modal modal-open items-start pt-6" open>
+      <div className="modal-box bg-base-100 border border-base-300 max-w-sm p-0 overflow-hidden shadow-2xl">
+        {/* Header */}
         <div className="px-4 pt-3.5 pb-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-5 h-5 rounded-md bg-primary flex items-center justify-center text-white">
+            <div className="w-5 h-5 rounded bg-primary text-primary-content flex items-center justify-center">
               <ShoppingBag className="w-3 h-3" />
             </div>
-            <span className="text-[11px] font-semibold text-primary">
+            <span className="text-xs font-semibold text-primary">
               Belanja Harian
             </span>
-            <span className="text-[11px] text-text-secondary">• Sekarang</span>
+            <span className="text-xs text-base-content/55">• Sekarang</span>
           </div>
 
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => setExpanded(!expanded)}
-              className="w-6 h-6 rounded-full hover:bg-surface-container flex items-center justify-center text-text-secondary transition-transform"
+              className="btn btn-ghost btn-xs btn-circle"
               aria-label="Perluas notifikasi"
             >
               <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${
+                className={`w-4 h-4 transition-transform ${
                   expanded ? "rotate-180" : ""
                 }`}
               />
@@ -71,7 +66,7 @@ export default function NotificationMockupModal({
             <button
               type="button"
               onClick={onClose}
-              className="w-6 h-6 rounded-full hover:bg-surface-container flex items-center justify-center text-text-secondary"
+              className="btn btn-ghost btn-xs btn-circle"
               aria-label="Tutup notifikasi"
             >
               <X className="w-3.5 h-3.5" />
@@ -79,49 +74,54 @@ export default function NotificationMockupModal({
           </div>
         </div>
 
-        {/* Notification Body (FR-07.3 & DS 6.14) */}
+        {/* Body */}
         <div
           onClick={() => {
             onOpenList(list);
             onClose();
           }}
-          className="px-4 pb-3 cursor-pointer hover:bg-surface-container-low/50 transition-colors"
+          className="px-4 pb-3 cursor-pointer hover:bg-base-200/50 transition-colors"
         >
-          <h3 className="text-sm font-bold text-text-primary">
+          <h3 className="text-sm font-bold text-base-content">
             Waktunya belanja!
           </h3>
-          <p className="text-xs text-text-secondary mt-0.5 leading-relaxed">
+          <p className="text-xs text-base-content/70 mt-0.5 leading-relaxed">
             Jangan lupa daftar belanja{" "}
-            <span className="font-semibold text-text-primary">{list.list_name}</span>{" "}
-            di <span className="font-semibold text-primary">{list.location_name}</span>.
+            <span className="font-semibold text-base-content">
+              {list.list_name}
+            </span>{" "}
+            di{" "}
+            <span className="font-semibold text-primary">
+              {list.location_name}
+            </span>
+            .
           </p>
 
-          {/* Expanded Item Preview */}
           {expanded && (
-            <div className="mt-2.5 p-2.5 rounded-xl bg-surface-container-low border border-outline/40 space-y-1">
-              <div className="flex items-center justify-between text-[11px] text-text-secondary pb-1 border-b border-outline/30">
-                <span>Ringkasan barang ({stats.totalItems} item)</span>
-                <span>Jadwal {list.shopping_time} WIB</span>
+            <div className="mt-2.5 p-2.5 rounded-lg bg-base-200 border border-base-300 space-y-1">
+              <div className="flex items-center justify-between text-xs text-base-content/60 pb-1 border-b border-base-300">
+                <span>Ringkasan ({stats.totalItems} item)</span>
+                <span className="font-mono">{list.shopping_time} WIB</span>
               </div>
               {previewItems.length > 0 ? (
                 previewItems.map((item) => (
                   <div
                     key={item.item_id}
-                    className="text-[11px] text-text-primary flex items-center justify-between"
+                    className="text-xs text-base-content flex items-center justify-between"
                   >
                     <span className="truncate">• {item.item_name}</span>
-                    <span className="text-text-secondary shrink-0 ml-2">
+                    <span className="text-base-content/60 font-mono shrink-0 ml-2">
                       {item.quantity} {item.unit}
                     </span>
                   </div>
                 ))
               ) : (
-                <p className="text-[11px] text-text-secondary italic">
+                <p className="text-xs text-base-content/60 italic">
                   Belum ada barang ditambahkan
                 </p>
               )}
               {list.items && list.items.length > 3 && (
-                <p className="text-[10px] text-primary font-medium pt-0.5">
+                <p className="text-xs text-primary font-medium pt-0.5">
                   +{list.items.length - 3} barang lainnya...
                 </p>
               )}
@@ -129,11 +129,11 @@ export default function NotificationMockupModal({
           )}
         </div>
 
-        {/* Quick Snooze Duration Selector */}
-        <div className="px-4 py-2.5 bg-surface-container-low/50 border-t border-outline/40 space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-text-secondary">
-              Pilih waktu tunda:
+        {/* Snooze Selector */}
+        <div className="px-4 py-2.5 bg-base-200/70 border-t border-base-300 space-y-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-xs font-medium text-base-content/65">
+              Tunda:
             </span>
             <div className="flex items-center gap-1 flex-wrap justify-end">
               {snoozeOptions.map((opt) => (
@@ -144,10 +144,10 @@ export default function NotificationMockupModal({
                     setIsCustomSnooze(false);
                     setSnoozeMinutes(opt.value);
                   }}
-                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold transition-colors ${
+                  className={`btn btn-xs ${
                     !isCustomSnooze && snoozeMinutes === opt.value
-                      ? "bg-primary text-white"
-                      : "bg-surface-container text-text-secondary hover:bg-surface-container-high"
+                      ? "btn-primary"
+                      : "bg-base-100 border-base-300"
                   }`}
                 >
                   {opt.label}
@@ -156,10 +156,10 @@ export default function NotificationMockupModal({
               <button
                 type="button"
                 onClick={() => setIsCustomSnooze(true)}
-                className={`px-2 py-0.5 rounded-full text-[11px] font-semibold transition-colors ${
+                className={`btn btn-xs ${
                   isCustomSnooze
-                    ? "bg-primary text-white"
-                    : "bg-surface-container text-text-secondary hover:bg-surface-container-high"
+                    ? "btn-primary"
+                    : "bg-base-100 border-base-300"
                 }`}
               >
                 Kustom
@@ -176,22 +176,22 @@ export default function NotificationMockupModal({
                 value={customMinutes}
                 onChange={(e) => setCustomMinutes(e.target.value)}
                 placeholder="15"
-                className="w-20 h-7 px-2 rounded-lg text-xs bg-surface border border-outline focus:border-primary focus:outline-none text-text-primary text-center tabular-nums"
+                className="input input-bordered input-xs w-20 text-center font-mono bg-base-100"
               />
-              <span className="text-[11px] text-text-secondary">menit</span>
+              <span className="text-xs text-base-content/65">menit</span>
             </div>
           )}
         </div>
 
-        {/* Android Notification Actions */}
-        <div className="px-3 py-2 bg-surface-container-low/80 border-t border-outline/40 flex items-center justify-end gap-2">
+        {/* Actions */}
+        <div className="px-3 py-2.5 bg-base-200 border-t border-base-300 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => {
               if (onSnooze) onSnooze(list, activeMinutes);
               onClose();
             }}
-            className="h-8 px-3 rounded-lg text-xs font-semibold text-text-secondary hover:bg-surface-container flex items-center gap-1 transition-colors"
+            className="btn btn-ghost btn-sm text-xs gap-1"
           >
             <Clock className="w-3.5 h-3.5" />
             <span>Tunda {formatSnoozeLabel(activeMinutes)}</span>
@@ -203,18 +203,18 @@ export default function NotificationMockupModal({
               onOpenList(list);
               onClose();
             }}
-            className="h-8 px-3.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-light flex items-center gap-1 shadow-xs transition-colors"
+            className="btn btn-primary btn-sm text-xs gap-1"
           >
             <span>Buka Daftar</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
-
-      {/* Helper caption */}
-      <p className="mt-3 text-[11px] text-white/90 bg-black/40 px-3 py-1 rounded-full backdrop-blur-xs">
-        Simulasi Notifikasi Layar Kunci (FR-07.3 &amp; FR-07.9)
-      </p>
-    </div>
+      <form method="dialog" className="modal-backdrop">
+        <button type="button" onClick={onClose}>
+          close
+        </button>
+      </form>
+    </dialog>
   );
 }

@@ -17,19 +17,18 @@ export default function NotificationPermissionModal({
     setLoading(true);
     try {
       if (typeof window !== "undefined" && "Notification" in window) {
-        // Attempt real browser permission if not already denied
         if (Notification.permission === "default") {
           await Notification.requestPermission();
         }
       }
     } catch {
-      // Fallback gracefully in prototype/sandboxed browsers
+      // Fallback gracefully in sandboxed environments
     }
     setTimeout(() => {
       setLoading(false);
       onGrant();
       onClose();
-    }, 350);
+    }, 300);
   };
 
   const handleDeny = () => {
@@ -38,29 +37,26 @@ export default function NotificationPermissionModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs transition-opacity duration-200"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      className="modal modal-open modal-bottom sm:modal-middle"
+      open
       aria-labelledby="notif-perm-title"
     >
-      <div className="w-full max-w-[420px] bg-surface rounded-t-[24px] sm:rounded-2xl shadow-sheet p-5 pb-6 flex flex-col gap-4 animate-in slide-in-from-bottom duration-250">
-        {/* Top Handle */}
-        <div className="w-full flex items-center justify-center -mt-2">
-          <div className="w-10 h-1 rounded-full bg-surface-variant" />
-        </div>
-
+      <div className="modal-box bg-base-100 border border-base-300 max-w-md p-5 space-y-4">
         {/* Header */}
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-primary-container flex items-center justify-center text-primary shrink-0">
-              <Bell className="w-6 h-6" />
+            <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <Bell className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="notif-perm-title" className="text-base font-bold text-text-primary">
+              <h2
+                id="notif-perm-title"
+                className="text-base font-bold tracking-tight text-base-content"
+              >
                 Aktifkan Pengingat Belanja?
               </h2>
-              <p className="text-xs text-text-secondary">
+              <p className="text-xs text-base-content/65">
                 Jangan sampai lupa jadwal belanjamu
               </p>
             </div>
@@ -68,7 +64,7 @@ export default function NotificationPermissionModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-text-secondary hover:bg-surface-container transition-colors"
+            className="btn btn-ghost btn-sm btn-circle"
             aria-label="Tutup"
           >
             <X className="w-4 h-4" />
@@ -77,30 +73,31 @@ export default function NotificationPermissionModal({
 
         {/* Benefits */}
         <div className="space-y-2.5">
-          <div className="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low">
-            <div className="w-8 h-8 rounded-full bg-primary-container flex items-center justify-center text-primary shrink-0 mt-0.5">
+          <div className="flex items-start gap-3 p-3 rounded-xl bg-base-200 border border-base-300">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-semibold text-text-primary">
-                Pengingat 15 Menit Sebelumnya
+              <h3 className="text-xs font-semibold text-base-content">
+                Pengingat Sebelum Berangkat
               </h3>
-              <p className="text-[11px] text-text-secondary leading-relaxed">
-                Otomatis mengingatkanmu sebelum waktu berangkat ke pasar atau toko.
+              <p className="text-xs text-base-content/65 leading-relaxed mt-0.5">
+                Otomatis mengingatkanmu sebelum waktu berangkat ke pasar atau
+                toko.
               </p>
             </div>
           </div>
 
-          <div className="flex items-start gap-3 p-3 rounded-xl bg-surface-container-low">
-            <div className="w-8 h-8 rounded-full bg-accent-container flex items-center justify-center text-on-accent shrink-0 mt-0.5">
+          <div className="flex items-start gap-3 p-3 rounded-xl bg-base-200 border border-base-300">
+            <div className="w-8 h-8 rounded-lg bg-warning/15 text-warning flex items-center justify-center shrink-0">
               <CheckSquare className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-xs font-semibold text-text-primary">
+              <h3 className="text-xs font-semibold text-base-content">
                 Tanpa Barang Terlewat
               </h3>
-              <p className="text-[11px] text-text-secondary leading-relaxed">
-                Ketuk notifikasi untuk langsung membuka checklist daftar belanja terkait.
+              <p className="text-xs text-base-content/65 leading-relaxed mt-0.5">
+                Ketuk notifikasi untuk langsung membuka checklist daftar belanja.
               </p>
             </div>
           </div>
@@ -112,7 +109,7 @@ export default function NotificationPermissionModal({
             type="button"
             onClick={handleAllow}
             disabled={loading}
-            className="w-full h-12 rounded-button bg-primary text-white text-xs font-semibold flex items-center justify-center gap-2 hover:bg-primary-light active:scale-[0.98] transition-all shadow-soft"
+            className="btn btn-primary btn-block h-11 text-xs font-semibold gap-2"
           >
             {loading ? (
               <>
@@ -130,17 +127,18 @@ export default function NotificationPermissionModal({
           <button
             type="button"
             onClick={handleDeny}
-            className="w-full h-11 rounded-button text-text-secondary hover:bg-surface-container-low text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            className="btn btn-ghost btn-block h-10 text-xs font-semibold text-base-content/70 gap-1.5"
           >
             <BellOff className="w-3.5 h-3.5" />
-            <span>Nanti Saja (Simulasikan Izin Ditolak)</span>
+            <span>Nanti Saja (Simulasikan Ditolak)</span>
           </button>
         </div>
-
-        <p className="text-[11px] text-text-secondary text-center">
-          Kamu dapat mengubah izin notifikasi kapan saja melalui tombol simulasi atau pengaturan.
-        </p>
       </div>
-    </div>
+      <form method="dialog" className="modal-backdrop">
+        <button type="button" onClick={onClose}>
+          close
+        </button>
+      </form>
+    </dialog>
   );
 }
