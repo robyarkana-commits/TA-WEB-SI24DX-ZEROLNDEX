@@ -596,9 +596,6 @@ const handleRequestToggleItem = (listId, itemId) => {
                 setListModalOpen(true);
               }}
               onTriggerNotification={handleTriggerNotification}
-              onSwitchToMobilePreview={() =>
-                updateSettings({ viewMode: "mobile-frame" })
-              }
             />
           )}
 

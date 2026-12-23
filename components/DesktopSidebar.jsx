@@ -7,7 +7,6 @@ import {
   History,
   Plus,
   Bell,
-  Smartphone,
 } from "lucide-react";
 
 export default function DesktopSidebar({
@@ -16,7 +15,6 @@ export default function DesktopSidebar({
   historyCount = 0,
   onCreateNew,
   onTriggerNotification,
-  onSwitchToMobilePreview,
 }) {
 
   return (
@@ -105,18 +103,6 @@ export default function DesktopSidebar({
           </li>
         </ul>
       </nav>
-
-      {/* Footer: Mobile Frame Preview Switch */}
-      <div className="p-3 border-t border-base-300">
-        <button
-          type="button"
-          onClick={onSwitchToMobilePreview}
-          className="btn btn-ghost btn-sm btn-block justify-start gap-2 text-xs font-medium text-base-content/70"
-        >
-          <Smartphone className="w-4 h-4" />
-          <span>Pratinjau Tampilan Android</span>
-        </button>
-      </div>
     </aside>
   );
 }
