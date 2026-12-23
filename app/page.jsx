@@ -19,6 +19,7 @@ import {
 
 import Header from "../components/Header";
 import BottomNav from "../components/BottomNav";
+import DesktopSidebar from "../components/DesktopSidebar";
 import SummaryCard from "../components/SummaryCard";
 import NearestScheduleHero from "../components/NearestScheduleHero";
 import ShoppingListCard from "../components/ShoppingListCard";
@@ -555,19 +556,23 @@ const handleRequestToggleItem = (listId, itemId) => {
 
   const todayStr = formatIndoDate(getLocalDateString());
 
+  const isFluid = settings.viewMode === "fluid";
+
   const containerClass =
     settings.viewMode === "mobile-frame"
-      ? "max-w-[420px] mx-auto min-h-screen bg-background shadow-[0_0_40px_rgba(0,0,0,0.08)] relative"
-      : "w-full max-w-[480px] mx-auto min-h-screen bg-background relative";
+      ? "max-w-[420px] mx-auto min-h-screen bg-base-200 border-x border-base-300 shadow-xl relative"
+      : "w-full min-h-screen bg-base-200 relative";
 
-  // Skeleton loading before client hydration (DS 8)
+  // Skeleton loading before client hydration
   if (!mounted) {
     return (
-      <div className="max-w-[420px] mx-auto min-h-screen bg-background p-4 space-y-4">
-        <div className="h-14 rounded-2xl bg-outline/50 animate-pulse" />
-        <div className="h-32 rounded-2xl bg-outline/50 animate-pulse" />
-        <div className="h-44 rounded-2xl bg-outline/50 animate-pulse" />
-        <div className="h-32 rounded-2xl bg-outline/50 animate-pulse" />
+      <div className="max-w-6xl mx-auto min-h-screen bg-base-200 p-4 sm:p-6 space-y-4">
+        <div className="skeleton h-14 w-full rounded-xl" />
+        <div className="skeleton h-28 w-full rounded-xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="skeleton h-44 w-full rounded-xl" />
+          <div className="skeleton h-44 w-full rounded-xl" />
+        </div>
       </div>
     );
   }
@@ -578,6 +583,7 @@ const handleRequestToggleItem = (listId, itemId) => {
       {currentView === "detail" && selectedList && (
         <ListDetailView
           list={selectedList}
+          viewMode={settings.viewMode}
           onBack={() => {
             setCurrentView("beranda");
             setActiveTab("beranda");
@@ -616,6 +622,7 @@ const handleRequestToggleItem = (listId, itemId) => {
       {currentView === "history-detail" && selectedList && (
         <HistoryDetailView
           list={selectedList}
+          viewMode={settings.viewMode}
           onBack={() => {
             setCurrentView("riwayat");
             setActiveTab("riwayat");
@@ -625,60 +632,106 @@ const handleRequestToggleItem = (listId, itemId) => {
         />
       )}
 
-      {/* View 3 & 4: Beranda & Riwayat (with Header & BottomNav) */}
+      {/* View 3 & 4: Beranda & Riwayat */}
       {(currentView === "beranda" || currentView === "riwayat") && (
-        <div className="flex flex-col min-h-screen pb-24">
-          <Header
-            viewMode={settings.viewMode}
-            setViewMode={(mode) => updateSettings({ viewMode: mode })}
-            onResetDemo={handleResetDemo}
-            onTriggerNotification={handleTriggerNotification}
-            onRequestPermission={() => setPermModalOpen(true)}
-            onExportBackup={handleExportBackup}
-            onImportBackup={handleImportBackup}
-            notificationPermission={settings.notificationPermission}
-          />
+        <div className={isFluid ? "lg:flex min-h-screen" : "flex flex-col min-h-screen"}>
+          {/* Desktop Sidebar (hidden on mobile & hidden in mobile-frame preview) */}
+          {isFluid && (
+            <DesktopSidebar
+              activeTab={activeTab}
+              setActiveTab={handleTabChange}
+              historyCount={unseenHistoryCount}
+              onCreateNew={() => {
+                setEditingList(null);
+                setListModalOpen(true);
+              }}
+              onTriggerNotification={handleTriggerNotification}
+              onRequestPermission={() => setPermModalOpen(true)}
+              onExportBackup={handleExportBackup}
+              onImportBackup={handleImportBackup}
+              onResetDemo={handleResetDemo}
+              notificationPermission={settings.notificationPermission}
+              onSwitchToMobilePreview={() =>
+                updateSettings({ viewMode: "mobile-frame" })
+              }
+            />
+          )}
 
-          <main className="flex-1 px-4 pt-4 space-y-5">
-            {currentView === "beranda" && (
-              <>
-                {/* Greeting Header */}
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-text-secondary">
-                      {todayStr}
-                    </p>
-                    <h2 className="text-xl font-bold text-text-primary mt-0.5">
-                      Halo! Siap belanja hari ini?
-                    </h2>
-                  </div>
-                </div>
+          {/* Main Content Shell */}
+          <div className="flex-1 flex flex-col min-w-0 pb-24 lg:pb-10">
+            <Header
+              viewMode={settings.viewMode}
+              setViewMode={(mode) => updateSettings({ viewMode: mode })}
+              onResetDemo={handleResetDemo}
+              onTriggerNotification={handleTriggerNotification}
+              onRequestPermission={() => setPermModalOpen(true)}
+              onExportBackup={handleExportBackup}
+              onImportBackup={handleImportBackup}
+              notificationPermission={settings.notificationPermission}
+            />
 
-                {/* Global Notification Denied Banner (EC-12) */}
-                {settings.notificationPermission === "denied" && (
-                  <div className="p-3 rounded-xl bg-accent-container border border-accent/30 flex items-start gap-2.5">
-                    <AlertTriangle className="w-4 h-4 text-on-accent shrink-0 mt-0.5" />
-                    <div className="flex-1 text-xs text-on-accent">
-                      <p className="font-semibold">
-                        Pengingat tidak aktif — izin notifikasi belum diberikan
+            <main
+              className={`flex-1 w-full mx-auto ${
+                isFluid
+                  ? "max-w-6xl px-4 sm:px-6 lg:px-8 pt-5 lg:pt-8 space-y-6"
+                  : "px-4 pt-4 space-y-5"
+              }`}
+            >
+              {currentView === "beranda" && (
+                <>
+                  {/* Page Heading */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-medium text-base-content/60">
+                        {todayStr}
                       </p>
+                      <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-base-content mt-0.5">
+                        Ringkasan Belanja
+                      </h2>
+                    </div>
+
+                    {isFluid && (
                       <button
                         type="button"
-                        onClick={() => setPermModalOpen(true)}
-                        className="mt-1 font-bold underline"
+                        onClick={() => {
+                          setEditingList(null);
+                          setListModalOpen(true);
+                        }}
+                        className="hidden lg:inline-flex btn btn-primary btn-sm h-10 px-4 gap-1.5"
                       >
-                        Cara mengaktifkan
+                        <Plus className="w-4 h-4" />
+                        <span>Buat Daftar Baru</span>
                       </button>
-                    </div>
+                    )}
                   </div>
-                )}
 
-                {/* Summary Card (FR-01.7) */}
-                <SummaryCard activeLists={activeLists} />
+                  {/* Global Notification Denied Banner */}
+                  {settings.notificationPermission === "denied" && (
+                    <div
+                      role="alert"
+                      className="alert bg-warning/10 border border-warning/30 text-xs py-3"
+                    >
+                      <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
+                      <div>
+                        <span className="font-semibold">
+                          Pengingat tidak aktif — izin notifikasi belum diberikan.
+                        </span>{" "}
+                        <button
+                          type="button"
+                          onClick={() => setPermModalOpen(true)}
+                          className="link link-primary font-semibold ml-1"
+                        >
+                          Cara mengaktifkan
+                        </button>
+                      </div>
+                    </div>
+                  )}
 
-                {/* Empty State if no active and no cancelled lists (FR-01.6) */}
-                {activeLists.length === 0 && cancelledLists.length === 0 ? (
-                  <div className="bg-surface rounded-2xl border border-outline/50 shadow-soft">
+                  {/* Summary Stats */}
+                  <SummaryCard activeLists={activeLists} />
+
+                  {/* Empty State or Active Lists */}
+                  {activeLists.length === 0 && cancelledLists.length === 0 ? (
                     <EmptyState
                       type="lists"
                       onAction={() => {
@@ -686,107 +739,138 @@ const handleRequestToggleItem = (listId, itemId) => {
                         setListModalOpen(true);
                       }}
                     />
-                  </div>
-                ) : (
-                  <>
-                    {/* Nearest Schedule Hero Card (FR-01.2) */}
-                    {nearestList && (
-                      <NearestScheduleHero
-                        list={nearestList}
-                        onOpenDetail={handleOpenListDetail}
-                      />
-                    )}
-
-                    {/* Other Lists Section */}
-                    <section className="space-y-3 pt-1">
-                      <div className="flex items-center justify-between">
-                        <h2 className="text-sm font-semibold text-text-primary">
-                          Daftar Belanja Lainnya
-                        </h2>
-
-                        {/* Status Filter Pills (FR-02.9) */}
-                        <div className="flex items-center gap-1">
-                          {[
-                            { id: "all", label: "Semua" },
-                            { id: "active", label: "Aktif" },
-                            { id: "cancelled", label: "Batal" },
-                          ].map((f) => (
-                            <button
-                              key={f.id}
-                              type="button"
-                              onClick={() => setHomeFilter(f.id)}
-                              className={`px-2.5 py-1 rounded-chip text-[11px] font-semibold transition-colors ${
-                                homeFilter === f.id
-                                  ? "bg-primary text-white"
-                                  : "bg-surface-container-high text-text-secondary hover:bg-surface-container"
-                              }`}
-                            >
-                              {f.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {displayedHomeLists.length === 0 ? (
-                        <div className="bg-surface rounded-2xl p-6 text-center border border-outline/50 text-xs text-text-secondary">
-                          {homeFilter === "cancelled"
-                            ? "Tidak ada daftar yang dibatalkan."
-                            : "Semua daftar aktif sudah ditampilkan di Jadwal Terdekat."}
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          {displayedHomeLists.map((list) => (
-                            <ShoppingListCard
-                              key={list.list_id}
-                              list={list}
-                              onOpenDetail={handleOpenListDetail}
-                            />
-                          ))}
+                  ) : (
+                    <div
+                      className={
+                        isFluid
+                          ? "grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
+                          : "space-y-5"
+                      }
+                    >
+                      {/* Nearest Schedule */}
+                      {nearestList && (
+                        <div className={isFluid ? "xl:col-span-5" : ""}>
+                          <NearestScheduleHero
+                            list={nearestList}
+                            onOpenDetail={handleOpenListDetail}
+                          />
                         </div>
                       )}
-                    </section>
-                  </>
-                )}
-              </>
-            )}
 
-            {currentView === "riwayat" && (
-              <HistoryView
-                completedLists={completedLists}
-                onOpenDetail={handleOpenListDetail}
-                onDuplicateList={handleDuplicateList}
-                onCreateNew={() => {
-                  setEditingList(null);
-                  setListModalOpen(true);
-                }}
-              />
-            )}
-          </main>
+                      {/* Other Lists */}
+                      <section
+                        className={`space-y-3 ${
+                          isFluid
+                            ? nearestList
+                              ? "xl:col-span-7"
+                              : "xl:col-span-12"
+                            : ""
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <h2 className="text-xs font-semibold uppercase tracking-wider text-base-content/60">
+                            Daftar Belanja Lainnya
+                          </h2>
 
-          {/* Floating Action Button (FAB) on Beranda */}
-          {currentView === "beranda" && (
-            <div className="fixed bottom-20 left-0 right-0 z-30 pointer-events-none">
-              <div className="max-w-[420px] mx-auto px-4 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => {
+                          <div className="join">
+                            {[
+                              { id: "all", label: "Semua" },
+                              { id: "active", label: "Aktif" },
+                              { id: "cancelled", label: "Batal" },
+                            ].map((f) => (
+                              <button
+                                key={f.id}
+                                type="button"
+                                onClick={() => setHomeFilter(f.id)}
+                                className={`join-item btn btn-xs h-7 px-3 font-semibold ${
+                                  homeFilter === f.id
+                                    ? "btn-primary"
+                                    : "btn-ghost bg-base-100 border border-base-300 text-base-content/70"
+                                }`}
+                              >
+                                {f.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        {displayedHomeLists.length === 0 ? (
+                          <div className="card bg-base-100 border border-base-300 p-6 text-center text-xs text-base-content/65">
+                            {homeFilter === "cancelled"
+                              ? "Tidak ada daftar yang dibatalkan."
+                              : "Semua daftar aktif sudah ditampilkan di Jadwal Terdekat."}
+                          </div>
+                        ) : (
+                          <div
+                            className={
+                              isFluid
+                                ? "grid grid-cols-1 md:grid-cols-2 gap-3.5"
+                                : "space-y-3"
+                            }
+                          >
+                            {displayedHomeLists.map((list) => (
+                              <ShoppingListCard
+                                key={list.list_id}
+                                list={list}
+                                onOpenDetail={handleOpenListDetail}
+                              />
+                            ))}
+                          </div>
+                        )}
+                      </section>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {currentView === "riwayat" && (
+                <HistoryView
+                  completedLists={completedLists}
+                  viewMode={settings.viewMode}
+                  onOpenDetail={handleOpenListDetail}
+                  onDuplicateList={handleDuplicateList}
+                  onCreateNew={() => {
                     setEditingList(null);
                     setListModalOpen(true);
                   }}
-                  className="pointer-events-auto h-12 px-4 rounded-2xl bg-primary text-white font-semibold text-xs flex items-center gap-2 shadow-float hover:bg-primary-light active:scale-95 transition-all"
-                >
-                  <Plus className="w-5 h-5" />
-                  <span>Buat Daftar</span>
-                </button>
-              </div>
-            </div>
-          )}
+                />
+              )}
+            </main>
 
-          <BottomNav
-            activeTab={activeTab}
-            setActiveTab={handleTabChange}
-            historyCount={unseenHistoryCount}
-          />
+            {/* Mobile Floating Action Button (FAB) on Beranda */}
+            {currentView === "beranda" && (
+              <div
+                className={`fixed bottom-20 left-0 right-0 z-30 pointer-events-none ${
+                  isFluid ? "lg:hidden" : ""
+                }`}
+              >
+                <div
+                  className={`${
+                    isFluid ? "max-w-6xl" : "max-w-[420px]"
+                  } mx-auto px-4 flex justify-end`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingList(null);
+                      setListModalOpen(true);
+                    }}
+                    className="pointer-events-auto btn btn-primary shadow-lg h-12 px-4 rounded-xl gap-2 text-xs font-semibold"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Buat Daftar</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <BottomNav
+              activeTab={activeTab}
+              setActiveTab={handleTabChange}
+              historyCount={unseenHistoryCount}
+              viewMode={settings.viewMode}
+            />
+          </div>
         </div>
       )}
 
@@ -887,20 +971,20 @@ const handleRequestToggleItem = (listId, itemId) => {
         onSnooze={handleSnoozeList}
       />
 
-      {/* Toast / Snackbar Notification */}
+      {/* DaisyUI Toast Notification */}
       {toast && (
-        <div className="fixed top-20 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none animate-in fade-in slide-in-from-top-4 duration-200">
+        <div className="toast toast-top toast-center z-50 pointer-events-none">
           <div
-            className={`px-4 py-2.5 rounded-full shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto ${
+            className={`alert py-2.5 px-4 shadow-lg text-xs font-semibold rounded-full pointer-events-auto ${
               toast.type === "info"
-                ? "bg-text-primary text-white"
-                : "bg-primary text-white"
+                ? "bg-neutral text-neutral-content"
+                : "alert-success text-success-content"
             }`}
           >
             {toast.type === "info" ? (
-              <Bell className="w-3.5 h-3.5 text-accent" />
+              <Bell className="w-4 h-4 text-warning shrink-0" />
             ) : (
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
             )}
             <span>{toast.message}</span>
           </div>

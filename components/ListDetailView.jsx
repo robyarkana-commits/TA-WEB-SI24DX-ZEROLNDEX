@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import {
   ArrowLeft,
   MoreVertical,
@@ -47,11 +47,11 @@ export default function ListDetailView({
   onCopyWhatsApp,
   notificationPermission,
   onOpenNotificationPermission,
+  viewMode = "fluid",
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-
   if (!list) return null;
 
+  const isFluid = viewMode === "fluid";
   const stats = calculateListStats(list);
   const unpurchasedItems = (list.items || []).filter((i) => !i.is_purchased);
   const purchasedItems = (list.items || []).filter((i) => i.is_purchased);
@@ -62,437 +62,570 @@ export default function ListDetailView({
     reminderOffset
   );
 
-  const formatQty = (qty) => {
-    return String(qty).replace(".", ",");
+  const formatQty = (qty) => String(qty).replace(".", ",");
+
+  const openWhatsApp = () => {
+    const text = formatListAsWhatsAppText(list);
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-background pb-44">
-      {/* Top App Bar */}
-      <header className="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-outline/50 shadow-soft">
-        <div className="max-w-[420px] mx-auto h-16 px-2 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 min-w-0">
+    <div
+      className={`flex flex-col min-h-screen bg-base-200 ${
+        isFluid ? "pb-40 lg:pb-10" : "pb-44"
+      }`}
+    >
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-30 bg-base-100/95 backdrop-blur-md border-b border-base-300">
+        <div
+          className={`${
+            isFluid ? "max-w-6xl px-3 sm:px-6 lg:px-8" : "max-w-[420px] px-2"
+          } mx-auto navbar min-h-16 gap-2`}
+        >
+          <div className="flex-1 flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={onBack}
               aria-label="Kembali ke Beranda"
-              className="w-12 h-12 rounded-full flex items-center justify-center text-text-primary hover:bg-surface-container transition-colors shrink-0"
+              className="btn btn-ghost btn-circle btn-sm w-10 h-10 shrink-0"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-base font-bold text-text-primary truncate">
+              <h1 className="text-base sm:text-lg font-bold tracking-tight text-base-content truncate">
                 {list.list_name}
               </h1>
-              <span className="text-[11px] text-text-secondary block truncate">
+              <p className="text-xs text-base-content/60 truncate">
                 {list.location_name}
-              </span>
+              </p>
             </div>
           </div>
 
-          {/* 3-dot Menu */}
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(!menuOpen)}
+          {/* Desktop Direct Toolbar (visible lg+ in fluid mode) */}
+          {isFluid && (
+            <div className="hidden lg:flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onEditList(list)}
+                className="btn btn-ghost btn-sm gap-1.5"
+              >
+                <Edit3 className="w-4 h-4" />
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onCopyWhatsApp && onCopyWhatsApp(list)}
+                className="btn btn-ghost btn-sm gap-1.5"
+              >
+                <Copy className="w-4 h-4" />
+                <span>Salin</span>
+              </button>
+              <button
+                type="button"
+                onClick={openWhatsApp}
+                className="btn btn-ghost btn-sm text-primary gap-1.5"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>WhatsApp</span>
+              </button>
+              {!isCancelled ? (
+                <button
+                  type="button"
+                  onClick={() => onCancelList(list.list_id)}
+                  className="btn btn-ghost btn-sm text-warning gap-1.5"
+                >
+                  <Ban className="w-4 h-4" />
+                  <span>Batalkan</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onReactivateList(list.list_id)}
+                  className="btn btn-ghost btn-sm text-primary gap-1.5"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Aktifkan</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onDeleteList(list)}
+                className="btn btn-ghost btn-sm text-error gap-1.5"
+              >
+                <Trash2 className="w-4 h-4" />
+                <span>Hapus</span>
+              </button>
+            </div>
+          )}
+
+          {/* Mobile 3-dot Dropdown */}
+          <div
+            className={`dropdown dropdown-end shrink-0 ${
+              isFluid ? "lg:hidden" : ""
+            }`}
+          >
+            <div
+              tabIndex={0}
+              role="button"
               aria-label="Menu lainnya"
-              className="w-12 h-12 rounded-full flex items-center justify-center text-text-primary hover:bg-surface-container transition-colors"
+              className="btn btn-ghost btn-circle btn-sm w-10 h-10"
             >
               <MoreVertical className="w-5 h-5" />
-            </button>
-
-            {menuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-30"
-                  onClick={() => setMenuOpen(false)}
-                />
-                <div className="absolute right-2 mt-1 w-52 bg-surface rounded-xl shadow-card border border-outline/60 p-1.5 z-40 animate-in fade-in zoom-in-95 duration-150">
+            </div>
+            <ul
+              tabIndex={0}
+              className="dropdown-content menu menu-sm bg-base-100 rounded-box z-50 mt-2 w-56 p-2 shadow-lg border border-base-300"
+            >
+              <li>
+                <button type="button" onClick={() => onEditList(list)}>
+                  <Edit3 className="w-4 h-4 text-primary" />
+                  <span>Edit Daftar &amp; Jadwal</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onCopyWhatsApp && onCopyWhatsApp(list)}
+                >
+                  <Copy className="w-4 h-4 text-primary" />
+                  <span>Salin Teks Checklist</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={openWhatsApp}>
+                  <MessageCircle className="w-4 h-4 text-primary" />
+                  <span>Kirim ke WhatsApp</span>
+                </button>
+              </li>
+              <li>
+                {!isCancelled ? (
                   <button
                     type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onEditList(list);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-text-primary hover:bg-surface-container-low transition-colors"
+                    onClick={() => onCancelList(list.list_id)}
+                    className="text-warning"
                   >
-                    <Edit3 className="w-4 h-4 text-primary" />
-                    <span>Edit Daftar &amp; Jadwal</span>
+                    <Ban className="w-4 h-4" />
+                    <span>Batalkan Daftar</span>
                   </button>
-
+                ) : (
                   <button
                     type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      if (onCopyWhatsApp) onCopyWhatsApp(list);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-text-primary hover:bg-surface-container-low transition-colors"
+                    onClick={() => onReactivateList(list.list_id)}
+                    className="text-primary"
                   >
-                    <Copy className="w-4 h-4 text-primary" />
-                    <span>Salin Teks Checklist</span>
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Aktifkan Kembali</span>
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      const text = formatListAsWhatsAppText(list);
-                      window.open(
-                        `https://wa.me/?text=${encodeURIComponent(text)}`,
-                        "_blank",
-                        "noopener,noreferrer"
-                      );
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-primary hover:bg-primary-container/40 transition-colors"
-                  >
-                    <MessageCircle className="w-4 h-4 text-primary" />
-                    <span>Kirim ke WhatsApp</span>
-                  </button>
-
-                  {!isCancelled ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onCancelList(list.list_id);
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-on-accent hover:bg-accent-container/40 transition-colors"
-                    >
-                      <Ban className="w-4 h-4 text-accent" />
-                      <span>Batalkan Daftar</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        onReactivateList(list.list_id);
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-primary hover:bg-primary-container/50 transition-colors"
-                    >
-                      <RotateCcw className="w-4 h-4 text-primary" />
-                      <span>Aktifkan Kembali</span>
-                    </button>
-                  )}
-
-                  <div className="my-1 border-t border-outline/40" />
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onDeleteList(list);
-                    }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-medium text-error hover:bg-error-container/40 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4 text-error" />
-                    <span>Hapus Daftar</span>
-                  </button>
-                </div>
-              </>
-            )}
+                )}
+              </li>
+              <div className="divider my-1" />
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onDeleteList(list)}
+                  className="text-error"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  <span>Hapus Daftar</span>
+                </button>
+              </li>
+            </ul>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="max-w-[420px] w-full mx-auto px-4 pt-4 space-y-4">
-        {/* Warning Banner: Notification Permission Denied (FR-07.8, EC-12) */}
-        {!isCancelled &&
-          list.reminder_enabled &&
-          notificationPermission === "denied" && (
-            <div className="p-3 rounded-xl bg-accent-container border border-accent/30 flex items-start gap-2.5">
-              <AlertTriangle className="w-4 h-4 text-on-accent shrink-0 mt-0.5" />
-              <div className="flex-1 text-xs text-on-accent">
-                <p className="font-semibold">
-                  Pengingat tidak aktif — izin notifikasi belum diberikan
-                </p>
-                <button
-                  type="button"
-                  onClick={onOpenNotificationPermission}
-                  className="mt-1 font-bold underline hover:opacity-80"
-                >
-                  Cara mengaktifkan
-                </button>
+      <main
+        className={`${
+          isFluid
+            ? "max-w-6xl px-4 sm:px-6 lg:px-8 pt-5"
+            : "max-w-[420px] px-4 pt-4"
+        } w-full mx-auto`}
+      >
+        {/* Global / Status Banners */}
+        <div className="space-y-3 mb-5">
+          {!isCancelled &&
+            list.reminder_enabled &&
+            notificationPermission === "denied" && (
+              <div
+                role="alert"
+                className="alert bg-warning/10 border border-warning/30 text-xs py-3"
+              >
+                <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
+                <div>
+                  <span className="font-semibold">
+                    Pengingat tidak aktif — izin notifikasi belum diberikan.
+                  </span>{" "}
+                  <button
+                    type="button"
+                    onClick={onOpenNotificationPermission}
+                    className="link link-primary font-semibold ml-1"
+                  >
+                    Cara mengaktifkan
+                  </button>
+                </div>
               </div>
+            )}
+
+          {isCancelled && (
+            <div
+              role="alert"
+              className="alert bg-error/10 border border-error/25 text-xs py-3 flex items-center justify-between"
+            >
+              <div className="flex items-center gap-2 text-error">
+                <Ban className="w-4 h-4 shrink-0" />
+                <div>
+                  <p className="font-semibold">Daftar Dibatalkan</p>
+                  <p className="text-base-content/70">
+                    Pengingat otomatis dinonaktifkan.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onReactivateList(list.list_id)}
+                className="btn btn-sm btn-outline btn-primary"
+              >
+                Aktifkan
+              </button>
             </div>
           )}
+        </div>
 
-        {/* Warning Banner: Cancelled List (FR-02.9, FR-07.7) */}
-        {isCancelled && (
-          <div className="p-3 rounded-xl bg-error-container border border-error/20 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs text-error">
-              <Ban className="w-4 h-4 shrink-0" />
-              <div>
-                <p className="font-semibold">Daftar Dibatalkan</p>
-                <p className="text-[11px]">Pengingat otomatis dinonaktifkan.</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => onReactivateList(list.list_id)}
-              className="px-3 py-1.5 rounded-lg bg-surface text-primary text-xs font-semibold shadow-xs shrink-0"
-            >
-              Aktifkan
-            </button>
-          </div>
-        )}
-
-        {/* Info & Schedule Card */}
-        <section
-          className={`bg-surface rounded-2xl p-4 shadow-soft border border-outline/50 space-y-3 ${
-            isCancelled ? "opacity-75" : ""
-          }`}
+        {/* Separated Layout: Desktop 2-col vs Mobile 1-col */}
+        <div
+          className={
+            isFluid
+              ? "grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+              : "space-y-4"
+          }
         >
-          <div className="flex items-start justify-between gap-2">
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-                <Store className="w-4 h-4 text-primary shrink-0" />
-                <span className="font-semibold text-text-primary truncate">
-                  {list.location_name}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-text-secondary">
-                <Calendar className="w-4 h-4 text-text-secondary shrink-0" />
-                <span>
-                  {formatIndoDate(list.shopping_date)} • {list.shopping_time} WIB
-                </span>
-              </div>
-            </div>
-
-            {/* Status Chip */}
-            {isCancelled ? (
-              <span className="shrink-0 px-2.5 py-1 rounded-full bg-error-container text-error text-[11px] font-semibold">
-                Dibatalkan
-              </span>
-            ) : stats.isOverdue ? (
-              <span className="shrink-0 px-2.5 py-1 rounded-full bg-accent-container text-on-accent text-[11px] font-semibold flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3" />
-                <span>Jadwal terlewat</span>
-              </span>
-            ) : (
-              <span className="shrink-0 px-2.5 py-1 rounded-full bg-primary-container text-primary text-[11px] font-semibold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                <span>Aktif</span>
-              </span>
-            )}
-          </div>
-
-          {/* Reminder Toggle Row (FR-07.5) */}
-          <div className="pt-2.5 border-t border-outline/40 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-xs">
-              {list.reminder_enabled && !isCancelled ? (
-                <Bell className="w-4 h-4 text-primary shrink-0" />
-              ) : (
-                <BellOff className="w-4 h-4 text-text-disabled shrink-0" />
-              )}
-              <div>
-                <span
-                  className={`font-medium block ${
-                    list.reminder_enabled && !isCancelled
-                      ? "text-text-primary"
-                      : "text-text-secondary"
-                  }`}
-                >
-                  {isCancelled
-                    ? "Pengingat dinonaktifkan"
-                    : list.reminder_enabled
-                    ? `Pengingat aktif (${reminderTime} WIB)`
-                    : "Pengingat tidak aktif"}
-                </span>
-                {!isCancelled && (
-                  <span className="text-[11px] text-text-secondary">
-                    {formatReminderOffset(reminderOffset)}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <input
-              type="checkbox"
-              disabled={isCancelled}
-              checked={Boolean(list.reminder_enabled && !isCancelled)}
-              onChange={(e) => onToggleReminder(list.list_id, e.target.checked)}
-              aria-label="Aktifkan atau nonaktifkan pengingat"
-              className="toggle toggle-success toggle-sm"
-            />
-          </div>
-        </section>
-
-        {/* Progress Card (FR-04.4, FR-04.5) */}
-        {stats.totalItems > 0 && (
-          <section className="bg-surface rounded-2xl p-4 shadow-soft border border-outline/50 space-y-2">
-            <div className="flex items-baseline justify-between">
-              <span className="text-base font-bold text-text-primary">
-                {stats.purchasedCount}/{stats.totalItems} barang
-              </span>
-              <span className="text-xs font-bold text-primary">
-                {stats.progressPercent}%
-              </span>
-            </div>
-
-            <div className="w-full h-2 rounded-full bg-outline overflow-hidden">
-              <div
-                className="h-full bg-primary rounded-full transition-all duration-300 ease-out"
-                style={{ width: `${stats.progressPercent}%` }}
-              />
-            </div>
-
-            <p className="text-xs text-text-secondary">
-              {stats.purchasedCount === stats.totalItems
-                ? "Semua barang sudah dibeli"
-                : `${stats.purchasedCount} barang sudah dibeli, ${stats.unpurchasedCount} barang belum dibeli`}
-            </p>
-          </section>
-        )}
-
-        {/* Budget Limit Indicator Card */}
-        {stats.budgetLimit !== null && (
-          <section
-            className={`rounded-2xl p-4 shadow-soft border space-y-2 ${
-              stats.isOverBudget
-                ? "bg-error-container/40 border-error/30"
-                : stats.isNearBudget
-                ? "bg-accent-container/40 border-accent/30"
-                : "bg-surface border-outline/50"
-            }`}
+          {/* Left Meta & Summary Column */}
+          <div
+            className={
+              isFluid ? "lg:col-span-4 space-y-4 lg:sticky lg:top-20" : "space-y-4"
+            }
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-text-primary">
-                <Wallet
-                  className={`w-4 h-4 ${
-                    stats.isOverBudget
-                      ? "text-error"
-                      : stats.isNearBudget
-                      ? "text-on-accent"
-                      : "text-primary"
-                  }`}
-                />
-                <span>Anggaran Maksimum</span>
+            {/* Schedule & Reminder Card */}
+            <section
+              className={`card card-compact bg-base-100 border border-base-300 shadow-sm ${
+                isCancelled ? "opacity-75" : ""
+              }`}
+            >
+              <div className="card-body gap-3 p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-base-content">
+                      <Store className="w-4 h-4 text-primary shrink-0" />
+                      <span className="truncate">{list.location_name}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs text-base-content/65">
+                      <Calendar className="w-4 h-4 shrink-0" />
+                      <span>
+                        {formatIndoDate(list.shopping_date)} •{" "}
+                        {list.shopping_time} WIB
+                      </span>
+                    </div>
+                  </div>
+
+                  {isCancelled ? (
+                    <span className="badge badge-sm bg-error/10 text-error border-error/20 font-semibold shrink-0">
+                      Dibatalkan
+                    </span>
+                  ) : stats.isOverdue ? (
+                    <span className="badge badge-sm bg-warning/15 text-warning border-warning/30 gap-1 font-semibold shrink-0">
+                      <AlertTriangle className="w-3 h-3" />
+                      <span>Terlewat</span>
+                    </span>
+                  ) : (
+                    <span className="badge badge-sm bg-primary/10 text-primary border-primary/20 font-semibold shrink-0">
+                      Aktif
+                    </span>
+                  )}
+                </div>
+
+                <div className="pt-3 border-t border-base-300 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs">
+                    {list.reminder_enabled && !isCancelled ? (
+                      <Bell className="w-4 h-4 text-primary shrink-0" />
+                    ) : (
+                      <BellOff className="w-4 h-4 text-base-content/40 shrink-0" />
+                    )}
+                    <div>
+                      <span className="font-medium block text-base-content">
+                        {isCancelled
+                          ? "Pengingat nonaktif"
+                          : list.reminder_enabled
+                          ? `Pengingat ${reminderTime} WIB`
+                          : "Pengingat tidak aktif"}
+                      </span>
+                      {!isCancelled && (
+                        <span className="text-xs text-base-content/60">
+                          {formatReminderOffset(reminderOffset)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <input
+                    type="checkbox"
+                    disabled={isCancelled}
+                    checked={Boolean(list.reminder_enabled && !isCancelled)}
+                    onChange={(e) =>
+                      onToggleReminder(list.list_id, e.target.checked)
+                    }
+                    aria-label="Aktifkan atau nonaktifkan pengingat"
+                    className="toggle toggle-primary toggle-sm"
+                  />
+                </div>
               </div>
-              <span className="text-xs font-bold text-text-primary tabular-nums">
-                {formatRupiah(stats.budgetLimit)}
-              </span>
-            </div>
+            </section>
 
-            <div className="w-full h-2 rounded-full bg-outline/70 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ease-out ${
-                  stats.isOverBudget
-                    ? "bg-error"
-                    : stats.isNearBudget
-                    ? "bg-accent"
-                    : "bg-primary"
-                }`}
-                style={{ width: `${stats.budgetPercent}%` }}
-              />
-            </div>
+            {/* Progress Card */}
+            {stats.totalItems > 0 && (
+              <section className="card card-compact bg-base-100 border border-base-300 shadow-sm">
+                <div className="card-body gap-2 p-4">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-sm font-bold text-base-content font-mono tabular-nums">
+                      {stats.purchasedCount}/{stats.totalItems} barang
+                    </span>
+                    <span className="text-xs font-mono font-bold text-primary tabular-nums">
+                      {stats.progressPercent}%
+                    </span>
+                  </div>
+                  <progress
+                    className="progress progress-primary w-full h-2"
+                    value={stats.progressPercent}
+                    max="100"
+                  />
+                  <p className="text-xs text-base-content/65">
+                    {stats.purchasedCount === stats.totalItems
+                      ? "Semua barang sudah dibeli"
+                      : `${stats.purchasedCount} dibeli, ${stats.unpurchasedCount} belum dibeli`}
+                  </p>
+                </div>
+              </section>
+            )}
 
-            <div className="flex items-center justify-between text-xs">
-              <span
-                className={`font-semibold ${
+            {/* Budget Card */}
+            {stats.budgetLimit !== null && (
+              <section
+                className={`card card-compact border shadow-sm ${
                   stats.isOverBudget
-                    ? "text-error"
+                    ? "bg-error/5 border-error/30"
                     : stats.isNearBudget
-                    ? "text-on-accent"
-                    : "text-primary"
+                    ? "bg-warning/5 border-warning/30"
+                    : "bg-base-100 border-base-300"
                 }`}
               >
-                {stats.isOverBudget
-                  ? `Melebihi bujet ${formatRupiah(
-                      Math.abs(stats.remainingBudget)
-                    )}`
-                  : `Sisa bujet ${formatRupiah(stats.remainingBudget)}`}
-              </span>
-              <span className="text-[11px] font-medium text-text-secondary tabular-nums">
-                {Math.round(
-                  (stats.totalEstimatedCost / stats.budgetLimit) * 100
+                <div className="card-body gap-2 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-base-content">
+                      <Wallet
+                        className={`w-4 h-4 ${
+                          stats.isOverBudget
+                            ? "text-error"
+                            : stats.isNearBudget
+                            ? "text-warning"
+                            : "text-primary"
+                        }`}
+                      />
+                      <span>Anggaran Maksimum</span>
+                    </span>
+                    <span className="text-xs font-mono font-bold text-base-content tabular-nums">
+                      {formatRupiah(stats.budgetLimit)}
+                    </span>
+                  </div>
+
+                  <progress
+                    className={`progress w-full h-2 ${
+                      stats.isOverBudget
+                        ? "progress-error"
+                        : stats.isNearBudget
+                        ? "progress-warning"
+                        : "progress-primary"
+                    }`}
+                    value={stats.budgetPercent}
+                    max="100"
+                  />
+
+                  <div className="flex items-center justify-between text-xs">
+                    <span
+                      className={`font-semibold ${
+                        stats.isOverBudget
+                          ? "text-error"
+                          : stats.isNearBudget
+                          ? "text-warning"
+                          : "text-primary"
+                      }`}
+                    >
+                      {stats.isOverBudget
+                        ? `Melebihi ${formatRupiah(
+                            Math.abs(stats.remainingBudget)
+                          )}`
+                        : `Sisa ${formatRupiah(stats.remainingBudget)}`}
+                    </span>
+                    <span className="font-mono text-base-content/60 tabular-nums">
+                      {Math.round(
+                        (stats.totalEstimatedCost / stats.budgetLimit) * 100
+                      )}
+                      %
+                    </span>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Desktop Sticky Summary & Actions Panel */}
+            {isFluid && (
+              <section className="hidden lg:block card card-compact bg-base-100 border border-base-300 shadow-sm">
+                <div className="card-body gap-3 p-4">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-base-content/60">
+                      Total Estimasi
+                    </span>
+                    <span
+                      className={`text-xl font-mono font-bold tabular-nums ${
+                        stats.isOverBudget ? "text-error" : "text-primary"
+                      }`}
+                    >
+                      {stats.totalEstimatedCost > 0
+                        ? formatRupiah(stats.totalEstimatedCost)
+                        : "Belum ada harga"}
+                    </span>
+                  </div>
+
+                  {stats.unpricedCount > 0 && (
+                    <p className="text-xs text-warning flex items-center gap-1.5 font-medium">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {stats.unpricedCount} barang belum memiliki harga
+                      </span>
+                    </p>
+                  )}
+
+                  <p className="text-xs text-base-content/60 leading-relaxed">
+                    Estimasi berdasarkan harga yang kamu masukkan dan bisa
+                    berbeda dari harga aktual di kasir.
+                  </p>
+
+                  {!isCancelled && (
+                    <div className="flex flex-col gap-2 pt-2 border-t border-base-300">
+                      <button
+                        type="button"
+                        onClick={onAddItem}
+                        className="btn btn-outline btn-primary btn-sm h-10 gap-1.5"
+                      >
+                        <Plus className="w-4 h-4" />
+                        <span>Tambah Barang</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={onCompleteList}
+                        className="btn btn-primary btn-sm h-10 gap-1.5"
+                      >
+                        <Check className="w-4 h-4" />
+                        <span>Selesaikan Belanja</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+          </div>
+
+          {/* Right Checklist Column */}
+          <div className={isFluid ? "lg:col-span-8 space-y-5" : "space-y-4"}>
+            {stats.totalItems === 0 ? (
+              <EmptyState
+                type="items"
+                onAction={!isCancelled ? onAddItem : undefined}
+              />
+            ) : (
+              <>
+                {unpurchasedItems.length > 0 && (
+                  <section className="space-y-2.5">
+                    <div className="flex items-center justify-between px-1">
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-base-content/65">
+                        Belum dibeli ({unpurchasedItems.length})
+                      </h2>
+                      <span className="text-xs text-base-content/55">
+                        Ketuk untuk centang
+                      </span>
+                    </div>
+
+                    <div className="space-y-2">
+                      {unpurchasedItems.map((item) => (
+                        <ItemRow
+                          key={item.item_id}
+                          item={item}
+                          disabled={isCancelled}
+                          formatQty={formatQty}
+                          onToggle={() =>
+                            onToggleItem(list.list_id, item.item_id)
+                          }
+                          onEdit={() => onEditItem(item)}
+                          onDelete={() => onDeleteItem(item)}
+                        />
+                      ))}
+                    </div>
+                  </section>
                 )}
-                % terpakai
-              </span>
-            </div>
-          </section>
-        )}
 
-        {/* Items List Section */}
-        {stats.totalItems === 0 ? (
-          <div className="bg-surface rounded-2xl border border-outline/50 shadow-soft">
-            <EmptyState
-              type="items"
-              onAction={!isCancelled ? onAddItem : undefined}
-            />
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {/* Group 1: Belum dibeli */}
-            {unpurchasedItems.length > 0 && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between px-1">
-                  <h2 className="text-xs font-bold text-text-primary uppercase tracking-wide flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-accent" />
-                    <span>Belum dibeli ({unpurchasedItems.length})</span>
-                  </h2>
-                  <span className="text-[11px] text-text-secondary">
-                    Ketuk untuk centang
-                  </span>
-                </div>
+                {purchasedItems.length > 0 && (
+                  <section className="space-y-2.5">
+                    <div className="flex items-center gap-1.5 px-1">
+                      <CheckCircle2 className="w-4 h-4 text-primary" />
+                      <h2 className="text-xs font-semibold uppercase tracking-wider text-base-content/65">
+                        Sudah dibeli ({purchasedItems.length})
+                      </h2>
+                    </div>
 
-                <div className="space-y-2">
-                  {unpurchasedItems.map((item) => (
-                    <ItemRow
-                      key={item.item_id}
-                      item={item}
-                      disabled={isCancelled}
-                      formatQty={formatQty}
-                      onToggle={() => onToggleItem(list.list_id, item.item_id)}
-                      onEdit={() => onEditItem(item)}
-                      onDelete={() => onDeleteItem(item)}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Group 2: Sudah dibeli */}
-            {purchasedItems.length > 0 && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between px-1">
-                  <h2 className="text-xs font-bold text-text-secondary uppercase tracking-wide flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
-                    <span>Sudah dibeli ({purchasedItems.length})</span>
-                  </h2>
-                </div>
-
-                <div className="space-y-2">
-                  {purchasedItems.map((item) => (
-                    <ItemRow
-                      key={item.item_id}
-                      item={item}
-                      disabled={isCancelled}
-                      formatQty={formatQty}
-                      onToggle={() => onToggleItem(list.list_id, item.item_id)}
-                      onEdit={() => onEditItem(item)}
-                      onDelete={() => onDeleteItem(item)}
-                    />
-                  ))}
-                </div>
-              </div>
+                    <div className="space-y-2">
+                      {purchasedItems.map((item) => (
+                        <ItemRow
+                          key={item.item_id}
+                          item={item}
+                          disabled={isCancelled}
+                          formatQty={formatQty}
+                          onToggle={() =>
+                            onToggleItem(list.list_id, item.item_id)
+                          }
+                          onEdit={() => onEditItem(item)}
+                          onDelete={() => onDeleteItem(item)}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </>
             )}
           </div>
-        )}
+        </div>
       </main>
 
-      {/* Sticky Bottom Total & Action Bar (DS 6.11) */}
-      <div className="fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-outline shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-safe">
-        <div className="max-w-[420px] mx-auto px-4 pt-3 pb-2 space-y-2.5">
-          {/* Total Estimasi */}
+      {/* Mobile Sticky Bottom Total & Action Bar */}
+      <div
+        className={`fixed bottom-0 left-0 right-0 z-30 bg-base-100/95 backdrop-blur-md border-t border-base-300 pb-safe ${
+          isFluid ? "lg:hidden" : ""
+        }`}
+      >
+        <div
+          className={`${
+            isFluid ? "max-w-3xl" : "max-w-[420px]"
+          } mx-auto px-4 pt-3 pb-2 space-y-2.5`}
+        >
           <div className="space-y-0.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-text-secondary">
+              <span className="text-xs font-medium text-base-content/65">
                 Total estimasi
               </span>
               <span
-                className={`text-lg font-bold tabular-nums ${
+                className={`text-lg font-mono font-bold tabular-nums ${
                   stats.isOverBudget ? "text-error" : "text-primary"
                 }`}
               >
@@ -503,28 +636,21 @@ export default function ListDetailView({
             </div>
 
             {stats.unpricedCount > 0 && (
-              <p className="text-[11px] font-medium text-on-accent flex items-center gap-1">
-                <AlertTriangle className="w-3 h-3 shrink-0" />
+              <p className="text-xs font-medium text-warning flex items-center gap-1">
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {stats.unpricedCount} barang belum memiliki estimasi harga
                 </span>
               </p>
             )}
-
-            {/* Mandatory Disclaimer (FR-05.5) */}
-            <p className="text-[11px] text-text-secondary leading-snug">
-              Estimasi berdasarkan harga yang kamu masukkan dan bisa berbeda dari
-              harga sebenarnya.
-            </p>
           </div>
 
-          {/* Action Buttons */}
           {!isCancelled && (
             <div className="grid grid-cols-2 gap-2.5 pt-0.5">
               <button
                 type="button"
                 onClick={onAddItem}
-                className="h-12 rounded-button border border-primary text-primary hover:bg-primary-container/40 active:scale-[0.98] text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+                className="btn btn-outline btn-primary h-11 text-xs font-semibold gap-1.5"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah Barang</span>
@@ -533,10 +659,10 @@ export default function ListDetailView({
               <button
                 type="button"
                 onClick={onCompleteList}
-                className="h-12 rounded-button bg-primary text-white hover:bg-primary-light active:scale-[0.98] text-xs font-semibold flex items-center justify-center gap-1.5 shadow-soft transition-all"
+                className="btn btn-primary h-11 text-xs font-semibold gap-1.5"
               >
                 <Check className="w-4 h-4" />
-                <span>Selesaikan Belanja</span>
+                <span>Selesaikan</span>
               </button>
             </div>
           )}
@@ -557,98 +683,92 @@ function ItemRow({ item, disabled, formatQty, onToggle, onEdit, onDelete }) {
 
   return (
     <div
-      className={`bg-surface rounded-2xl p-2.5 pr-3 border transition-all duration-200 flex items-center justify-between gap-2 ${
+      className={`card card-compact border transition-colors ${
         item.is_purchased
-          ? "border-outline/40 bg-surface-container-low/60 opacity-80"
-          : "border-outline/60 shadow-soft"
+          ? "bg-base-200/70 border-base-300 opacity-75"
+          : "bg-base-100 border-base-300 shadow-sm"
       }`}
     >
-      {/* Left: Checkbox (48x48 touch target) + Item Details */}
-      <div className="flex items-center gap-1 min-w-0 flex-1">
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onToggle}
-          aria-label={`${item.item_name}, ${formatQty(item.quantity)} ${
-            item.unit
-          }, ${item.is_purchased ? "sudah dibeli" : "belum dibeli"}`}
-          className="w-12 h-12 flex items-center justify-center rounded-xl shrink-0 active:scale-90 transition-transform"
-        >
-          <span
-            className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors duration-200 ${
-              item.is_purchased
-                ? "bg-primary text-white"
-                : "border-2 border-outline-variant bg-surface"
+      <div className="card-body flex-row items-center justify-between gap-3 p-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <input
+            type="checkbox"
+            disabled={disabled}
+            checked={Boolean(item.is_purchased)}
+            onChange={onToggle}
+            aria-label={`${item.item_name}, ${formatQty(item.quantity)} ${
+              item.unit
             }`}
+            className="checkbox checkbox-primary checkbox-md shrink-0"
+          />
+
+          <div
+            onClick={() => !disabled && onToggle()}
+            className="min-w-0 flex-1 cursor-pointer"
           >
-            {item.is_purchased && <Check className="w-4 h-4 stroke-[2.5]" />}
-          </span>
-        </button>
-
-        <div
-          onClick={() => !disabled && onToggle()}
-          className="min-w-0 flex-1 py-1 cursor-pointer"
-        >
-          <p
-            className={`text-sm font-semibold truncate transition-all duration-200 ${
-              item.is_purchased
-                ? "line-through text-text-disabled"
-                : "text-text-primary"
-            }`}
-          >
-            {item.item_name}
-          </p>
-
-          <p className="text-xs text-text-secondary mt-0.5 truncate">
-            <span>
-              {formatQty(item.quantity)} {item.unit}
-            </span>
-            {hasPrice ? (
-              <span> × {formatRupiah(item.estimated_price)}</span>
-            ) : (
-              <span className="text-on-accent font-medium">
-                {" "}
-                • Harga belum diisi
-              </span>
-            )}
-          </p>
-        </div>
-      </div>
-
-      {/* Right: Subtotal & Item Actions */}
-      <div className="flex items-center gap-1 shrink-0">
-        {subtotal !== null && (
-          <span
-            className={`text-xs font-bold tabular-nums mr-1 ${
-              item.is_purchased
-                ? "text-text-disabled line-through"
-                : "text-text-primary"
-            }`}
-          >
-            {formatRupiah(subtotal)}
-          </span>
-        )}
-
-        {!disabled && (
-          <div className="flex items-center">
-            <button
-              type="button"
-              onClick={onEdit}
-              aria-label={`Edit ${item.item_name}`}
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-text-secondary hover:text-primary hover:bg-surface-container transition-colors"
+            <p
+              className={`text-sm font-semibold truncate ${
+                item.is_purchased
+                  ? "line-through text-base-content/50"
+                  : "text-base-content"
+              }`}
             >
-              <Pencil className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onDelete}
-              aria-label={`Hapus ${item.item_name}`}
-              className="w-9 h-9 rounded-lg flex items-center justify-center text-text-secondary hover:text-error hover:bg-error-container/40 transition-colors"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
+              {item.item_name}
+            </p>
+            <p className="text-xs text-base-content/65 mt-0.5 truncate">
+              <span className="font-mono tabular-nums">
+                {formatQty(item.quantity)}
+              </span>{" "}
+              {item.unit}
+              {hasPrice ? (
+                <span className="font-mono tabular-nums">
+                  {" "}
+                  × {formatRupiah(item.estimated_price)}
+                </span>
+              ) : (
+                <span className="text-warning font-medium">
+                  {" "}
+                  • Harga belum diisi
+                </span>
+              )}
+            </p>
           </div>
-        )}
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          {subtotal !== null && (
+            <span
+              className={`text-xs sm:text-sm font-mono font-bold tabular-nums mr-1 ${
+                item.is_purchased
+                  ? "text-base-content/45 line-through"
+                  : "text-base-content"
+              }`}
+            >
+              {formatRupiah(subtotal)}
+            </span>
+          )}
+
+          {!disabled && (
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={onEdit}
+                aria-label={`Edit ${item.item_name}`}
+                className="btn btn-ghost btn-xs btn-square w-8 h-8 text-base-content/60 hover:text-primary"
+              >
+                <Pencil className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={onDelete}
+                aria-label={`Hapus ${item.item_name}`}
+                className="btn btn-ghost btn-xs btn-square w-8 h-8 text-base-content/60 hover:text-error"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
