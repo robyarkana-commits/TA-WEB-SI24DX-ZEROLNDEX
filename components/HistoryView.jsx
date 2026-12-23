@@ -19,11 +19,11 @@ export default function HistoryView({
   onOpenDetail,
   onDuplicateList,
   onCreateNew,
+  viewMode = "fluid",
 }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState("all");
 
-  // Extract unique months from completed lists for quick filter pills
   const monthOptions = useMemo(() => {
     const months = new Map();
     const monthNames = [
@@ -45,7 +45,10 @@ export default function HistoryView({
     return completedLists
       .filter((list) => {
         if (selectedFilter !== "all") {
-          if (!list.shopping_date || !list.shopping_date.startsWith(selectedFilter)) {
+          if (
+            !list.shopping_date ||
+            !list.shopping_date.startsWith(selectedFilter)
+          ) {
             return false;
           }
         }
@@ -65,95 +68,107 @@ export default function HistoryView({
       });
   }, [completedLists, selectedFilter, searchQuery]);
 
+  const isFluid = viewMode === "fluid";
+
   return (
-    <div className="space-y-4 animate-in fade-in duration-200">
-      {/* Page Title */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 className="text-xl font-bold text-text-primary">Riwayat Belanja</h2>
-          <p className="text-xs text-text-secondary">
-            Daftar belanja yang telah kamu selesaikan
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-base-content">
+            Riwayat Belanja
+          </h2>
+          <p className="text-xs sm:text-sm text-base-content/65 mt-0.5">
+            Arsip daftar belanja yang telah selesai
           </p>
         </div>
         {completedLists.length > 0 && (
-          <span className="px-2.5 py-1 rounded-full bg-info-container text-info-on text-[11px] font-semibold">
+          <span className="badge badge-neutral badge-md font-mono font-semibold self-start sm:self-auto">
             {completedLists.length} selesai
           </span>
         )}
       </div>
 
-      {/* Empty State when no history at all (FR-09.8, EC-17) */}
       {completedLists.length === 0 ? (
-        <div className="bg-surface rounded-2xl border border-outline/50 shadow-soft">
-          <EmptyState type="history" onAction={onCreateNew} />
-        </div>
+        <EmptyState type="history" onAction={onCreateNew} />
       ) : (
         <>
-          {/* Search Input */}
-          <div className="relative flex items-center">
-            <Search className="w-4 h-4 text-text-secondary absolute left-3.5 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari nama daftar atau lokasi..."
-              className="w-full h-11 pl-10 pr-9 rounded-input bg-surface text-xs text-text-primary border border-outline focus:border-primary focus:outline-none transition-all shadow-soft"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 w-6 h-6 rounded-full flex items-center justify-center text-text-secondary hover:bg-surface-container"
-                aria-label="Hapus pencarian"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+          {/* Search & Month Filter Bar */}
+          <div
+            className={`flex flex-col gap-3 ${
+              isFluid ? "lg:flex-row lg:items-center lg:justify-between" : ""
+            }`}
+          >
+            <label className="input input-bordered input-sm h-10 flex items-center gap-2 bg-base-100 w-full lg:max-w-sm">
+              <Search className="w-4 h-4 text-base-content/50 shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari nama daftar atau lokasi..."
+                className="grow text-xs sm:text-sm"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="btn btn-ghost btn-xs btn-circle"
+                  aria-label="Hapus pencarian"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </label>
+
+            {monthOptions.length > 0 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <button
+                  type="button"
+                  onClick={() => setSelectedFilter("all")}
+                  className={`btn btn-xs h-8 rounded-full font-semibold ${
+                    selectedFilter === "all"
+                      ? "btn-primary"
+                      : "btn-ghost bg-base-100 border border-base-300 text-base-content/70"
+                  }`}
+                >
+                  Semua
+                </button>
+                {monthOptions.map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setSelectedFilter(key)}
+                    className={`btn btn-xs h-8 rounded-full font-semibold ${
+                      selectedFilter === key
+                        ? "btn-primary"
+                        : "btn-ghost bg-base-100 border border-base-300 text-base-content/70"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 
-          {/* Filter Pills */}
-          {monthOptions.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-              <button
-                type="button"
-                onClick={() => setSelectedFilter("all")}
-                className={`px-3.5 py-1.5 rounded-chip text-xs font-semibold shrink-0 transition-colors ${
-                  selectedFilter === "all"
-                    ? "bg-primary text-white shadow-xs"
-                    : "bg-surface-container-high text-text-secondary hover:bg-surface-container"
-                }`}
-              >
-                Semua
-              </button>
-              {monthOptions.map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setSelectedFilter(key)}
-                  className={`px-3.5 py-1.5 rounded-chip text-xs font-semibold shrink-0 transition-colors ${
-                    selectedFilter === key
-                      ? "bg-primary text-white shadow-xs"
-                      : "bg-surface-container-high text-text-secondary hover:bg-surface-container"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {/* Filtered History List */}
+          {/* List / Grid */}
           {filteredLists.length === 0 ? (
-            <div className="bg-surface rounded-2xl p-8 text-center border border-outline/50 shadow-soft">
-              <p className="text-sm font-semibold text-text-primary">
+            <div className="card bg-base-100 border border-base-300 p-8 text-center">
+              <p className="text-sm font-semibold text-base-content">
                 Riwayat tidak ditemukan
               </p>
-              <p className="text-xs text-text-secondary mt-1">
+              <p className="text-xs text-base-content/65 mt-1">
                 Coba ubah kata kunci pencarian atau filter bulan.
               </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div
+              className={
+                isFluid
+                  ? "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"
+                  : "space-y-3"
+              }
+            >
               {filteredLists.map((list) => {
                 const stats = calculateListStats(list);
                 const isUnread = list.seen === false;
@@ -161,84 +176,83 @@ export default function HistoryView({
                   <div
                     key={list.list_id}
                     onClick={() => onOpenDetail(list)}
-                    className={`group rounded-2xl p-4 border transition-all cursor-pointer active:scale-[0.99] flex flex-col gap-3 ${
+                    className={`card card-compact bg-base-100 border transition-colors cursor-pointer shadow-sm ${
                       isUnread
-                        ? "bg-primary-container/35 border-primary/40 shadow-card"
-                        : "bg-surface border-outline/50 shadow-soft hover:border-primary/40"
+                        ? "border-primary/50 ring-1 ring-primary/20"
+                        : "border-base-300 hover:border-base-content/30"
                     }`}
                   >
-                    {/* Top Row: Location & Status Selesai */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-xs text-text-secondary min-w-0">
-                        <Store className="w-3.5 h-3.5 text-primary shrink-0" />
-                        <span className="font-medium truncate">
-                          {list.location_name}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {isUnread && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold shadow-xs">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                            <span>Baru</span>
+                    <div className="card-body gap-3 p-4">
+                      {/* Top */}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs text-base-content/70 min-w-0 truncate">
+                          <Store className="w-3.5 h-3.5 text-primary shrink-0" />
+                          <span className="truncate font-medium">
+                            {list.location_name}
                           </span>
-                        )}
-                        <span className="px-2.5 py-0.5 rounded-full bg-info-container text-info-on text-[11px] font-semibold flex items-center gap-1">
-                          <Check className="w-3 h-3" />
-                          <span>Selesai</span>
                         </span>
-                      </div>
-                    </div>
 
-                    {/* Mid Row: Title, Date, Item Ratio */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="min-w-0 space-y-1">
-                        <h3
-                          className={`text-sm text-text-primary group-hover:text-primary transition-colors truncate ${
-                            isUnread ? "font-bold" : "font-semibold"
-                          }`}
-                        >
-                          {list.list_name}
-                        </h3>
-                        <div className="flex items-center gap-3 text-xs text-text-secondary">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5" />
-                            {formatIndoDate(list.shopping_date)}
-                          </span>
-                          <span className="flex items-center gap-1 text-primary font-medium">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            {stats.purchasedCount}/{stats.totalItems} barang
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isUnread && (
+                            <span className="badge badge-primary badge-xs font-semibold">
+                              Baru
+                            </span>
+                          )}
+                          <span className="badge badge-ghost badge-sm gap-1 font-medium">
+                            <Check className="w-3 h-3" />
+                            <span>Selesai</span>
                           </span>
                         </div>
                       </div>
 
-                      <ChevronRight className="w-5 h-5 text-text-secondary group-hover:translate-x-0.5 transition-transform shrink-0" />
-                    </div>
-
-                    {/* Bottom Row: Total & Copy List (US-15) */}
-                    <div className="pt-2.5 border-t border-outline/40 flex items-center justify-between">
-                      <div>
-                        <span className="block text-[11px] text-text-secondary">
-                          Total estimasi
-                        </span>
-                        <span className="text-sm font-bold text-primary tabular-nums">
-                          {stats.totalEstimatedCost > 0
-                            ? formatRupiah(stats.totalEstimatedCost)
-                            : "Belum ada harga"}
-                        </span>
+                      {/* Title & Meta */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0 space-y-1">
+                          <h3 className="text-[15px] font-semibold tracking-tight text-base-content truncate">
+                            {list.list_name}
+                          </h3>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-base-content/65">
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="w-3.5 h-3.5" />
+                              {formatIndoDate(list.shopping_date)}
+                            </span>
+                            <span className="inline-flex items-center gap-1 text-primary font-medium">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              <span className="font-mono tabular-nums">
+                                {stats.purchasedCount}/{stats.totalItems}
+                              </span>{" "}
+                              barang
+                            </span>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-4 h-4 text-base-content/40 shrink-0" />
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDuplicateList(list);
-                        }}
-                        className="h-9 px-3 rounded-full bg-surface-container-high hover:bg-primary-container hover:text-primary text-text-primary text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Salin Daftar</span>
-                      </button>
+                      {/* Footer */}
+                      <div className="pt-2.5 border-t border-base-300 flex items-center justify-between gap-2">
+                        <div>
+                          <span className="block text-xs text-base-content/60">
+                            Total estimasi
+                          </span>
+                          <span className="text-sm font-mono font-bold text-base-content tabular-nums">
+                            {stats.totalEstimatedCost > 0
+                              ? formatRupiah(stats.totalEstimatedCost)
+                              : "Belum ada harga"}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDuplicateList(list);
+                          }}
+                          className="btn btn-ghost btn-xs h-8 bg-base-200 hover:bg-primary hover:text-primary-content gap-1.5 font-semibold"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Salin</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
