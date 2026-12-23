@@ -1,5 +1,11 @@
 const CACHE_NAME = "belanja-harian-v1";
-const ASSETS_TO_CACHE = ["/", "/manifest.json", "/icon.svg"];
+const ASSETS_TO_CACHE = [
+  "/",
+  "/manifest.json",
+  "/icon.svg",
+  "/icon-192.png",
+  "/icon-512.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -34,6 +40,14 @@ self.addEventListener("fetch", (event) => {
         });
         return response;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === "navigate") {
+            return caches.match("/");
+          }
+          return undefined;
+        })
+      )
   );
 });
