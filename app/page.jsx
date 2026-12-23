@@ -596,8 +596,6 @@ const handleRequestToggleItem = (listId, itemId) => {
                 setListModalOpen(true);
               }}
               onTriggerNotification={handleTriggerNotification}
-              onRequestPermission={() => setPermModalOpen(true)}
-              notificationPermission={settings.notificationPermission}
               onSwitchToMobilePreview={() =>
                 updateSettings({ viewMode: "mobile-frame" })
               }
@@ -610,8 +608,6 @@ const handleRequestToggleItem = (listId, itemId) => {
               viewMode={settings.viewMode}
               setViewMode={(mode) => updateSettings({ viewMode: mode })}
               onTriggerNotification={handleTriggerNotification}
-              onRequestPermission={() => setPermModalOpen(true)}
-              notificationPermission={settings.notificationPermission}
             />
 
             <main

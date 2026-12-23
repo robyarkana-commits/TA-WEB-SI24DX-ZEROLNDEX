@@ -6,15 +6,12 @@ import {
   Monitor,
   Bell,
   SlidersHorizontal,
-  CheckCircle2,
 } from "lucide-react";
 
 export default function Header({
   viewMode,
   setViewMode,
   onTriggerNotification,
-  onRequestPermission,
-  notificationPermission,
 }) {
 
   return (
@@ -72,12 +69,6 @@ export default function Header({
                 <button type="button" onClick={onTriggerNotification}>
                   <Bell className="w-4 h-4 text-secondary" />
                   <span>Uji Notifikasi Pengingat</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={onRequestPermission}>
-                  <CheckCircle2 className="w-4 h-4 text-primary" />
-                  <span>Izin Notifikasi ({notificationPermission})</span>
                 </button>
               </li>
             </ul>

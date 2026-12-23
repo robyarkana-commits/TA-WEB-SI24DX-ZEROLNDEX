@@ -7,7 +7,6 @@ import {
   History,
   Plus,
   Bell,
-  CheckCircle2,
   Smartphone,
 } from "lucide-react";
 
@@ -17,8 +16,6 @@ export default function DesktopSidebar({
   historyCount = 0,
   onCreateNew,
   onTriggerNotification,
-  onRequestPermission,
-  notificationPermission,
   onSwitchToMobilePreview,
 }) {
 
@@ -104,14 +101,6 @@ export default function DesktopSidebar({
             <button type="button" onClick={onTriggerNotification}>
               <Bell className="w-4 h-4 text-secondary" />
               <span>Uji Notifikasi</span>
-            </button>
-          </li>
-          <li>
-            <button type="button" onClick={onRequestPermission}>
-              <CheckCircle2 className="w-4 h-4 text-primary" />
-              <span className="truncate">
-                Izin ({notificationPermission})
-              </span>
             </button>
           </li>
         </ul>
