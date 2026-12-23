@@ -8,7 +8,6 @@ import {
   Plus,
   Bell,
   CheckCircle2,
-  RotateCcw,
   Smartphone,
 } from "lucide-react";
 
@@ -19,7 +18,6 @@ export default function DesktopSidebar({
   onCreateNew,
   onTriggerNotification,
   onRequestPermission,
-  onResetDemo,
   notificationPermission,
   onSwitchToMobilePreview,
 }) {
@@ -114,20 +112,6 @@ export default function DesktopSidebar({
               <span className="truncate">
                 Izin ({notificationPermission})
               </span>
-            </button>
-          </li>
-          <li>
-            <button
-              type="button"
-              onClick={() => {
-                if (confirm("Reset semua data kembali ke data demo awal?")) {
-                  onResetDemo();
-                }
-              }}
-              className="text-error hover:bg-error/10"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span>Reset Data Demo</span>
             </button>
           </li>
         </ul>

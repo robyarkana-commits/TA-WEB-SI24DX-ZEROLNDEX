@@ -5,7 +5,6 @@ import confetti from "canvas-confetti";
 import { Plus, AlertTriangle, CheckCircle2, Bell } from "lucide-react";
 
 import {
-  INITIAL_LISTS,
   getStoredLists,
   saveListsToStorage,
   getAppSettings,
@@ -486,16 +485,6 @@ const handleRequestToggleItem = (listId, itemId) => {
     setNotifMockupOpen(true);
   };
 
-  const handleResetDemo = () => {
-    saveListsToStorage(INITIAL_LISTS);
-    setLists(INITIAL_LISTS);
-    updateSettings({ notificationPermission: "prompt" });
-    setCurrentView("beranda");
-    setActiveTab("beranda");
-    setSelectedListId(null);
-    showToast("Data demo PRD berhasil direset!");
-  };
-
   const handleCopyWhatsApp = async (list) => {
     const text = formatListAsWhatsAppText(list);
     try {
@@ -608,7 +597,6 @@ const handleRequestToggleItem = (listId, itemId) => {
               }}
               onTriggerNotification={handleTriggerNotification}
               onRequestPermission={() => setPermModalOpen(true)}
-              onResetDemo={handleResetDemo}
               notificationPermission={settings.notificationPermission}
               onSwitchToMobilePreview={() =>
                 updateSettings({ viewMode: "mobile-frame" })
@@ -621,7 +609,6 @@ const handleRequestToggleItem = (listId, itemId) => {
             <Header
               viewMode={settings.viewMode}
               setViewMode={(mode) => updateSettings({ viewMode: mode })}
-              onResetDemo={handleResetDemo}
               onTriggerNotification={handleTriggerNotification}
               onRequestPermission={() => setPermModalOpen(true)}
               notificationPermission={settings.notificationPermission}

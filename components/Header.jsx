@@ -3,7 +3,6 @@
 import React from "react";
 import {
   ShoppingBag,
-  RotateCcw,
   Monitor,
   Bell,
   SlidersHorizontal,
@@ -13,7 +12,6 @@ import {
 export default function Header({
   viewMode,
   setViewMode,
-  onResetDemo,
   onTriggerNotification,
   onRequestPermission,
   notificationPermission,
@@ -80,23 +78,6 @@ export default function Header({
                 <button type="button" onClick={onRequestPermission}>
                   <CheckCircle2 className="w-4 h-4 text-primary" />
                   <span>Izin Notifikasi ({notificationPermission})</span>
-                </button>
-              </li>
-              <div className="divider my-1" />
-              <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (
-                      confirm("Reset semua data kembali ke data demo awal?")
-                    ) {
-                      onResetDemo();
-                    }
-                  }}
-                  className="text-error"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Reset Data Demo</span>
                 </button>
               </li>
             </ul>
