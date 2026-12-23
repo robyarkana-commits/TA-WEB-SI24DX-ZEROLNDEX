@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import {
   ShoppingBag,
   RotateCcw,
@@ -8,7 +8,6 @@ import {
   Bell,
   SlidersHorizontal,
   CheckCircle2,
-  Upload,
 } from "lucide-react";
 
 export default function Header({
@@ -17,23 +16,8 @@ export default function Header({
   onResetDemo,
   onTriggerNotification,
   onRequestPermission,
-  onImportBackup,
   notificationPermission,
 }) {
-  const fileInputRef = useRef(null);
-
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      if (onImportBackup) {
-        onImportBackup(String(ev.target?.result || ""));
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-  };
 
   return (
     <header
@@ -84,7 +68,7 @@ export default function Header({
               className="dropdown-content menu menu-sm bg-base-100 rounded-box z-50 mt-2 w-60 p-2 shadow-lg border border-base-300"
             >
               <li className="menu-title text-xs">
-                <span>Pengingat &amp; Cadangan Data</span>
+                <span>Pengingat &amp; Demo</span>
               </li>
               <li>
                 <button type="button" onClick={onTriggerNotification}>
@@ -96,16 +80,6 @@ export default function Header({
                 <button type="button" onClick={onRequestPermission}>
                   <CheckCircle2 className="w-4 h-4 text-primary" />
                   <span>Izin Notifikasi ({notificationPermission})</span>
-                </button>
-              </li>
-              <div className="divider my-1" />
-              <li>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload className="w-4 h-4" />
-                  <span>Impor Backup (.json)</span>
                 </button>
               </li>
               <div className="divider my-1" />
@@ -127,14 +101,6 @@ export default function Header({
               </li>
             </ul>
           </div>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json,.json"
-            onChange={handleFileChange}
-            className="hidden"
-          />
         </div>
       </div>
     </header>

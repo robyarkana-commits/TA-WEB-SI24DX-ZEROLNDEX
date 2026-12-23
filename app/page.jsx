@@ -14,7 +14,6 @@ import {
   getLocalDateString,
   isReminderDue,
   formatListAsWhatsAppText,
-  parseBackupJson,
 } from "../lib/storage";
 
 import Header from "../components/Header";
@@ -516,19 +515,6 @@ const handleRequestToggleItem = (listId, itemId) => {
     }
   };
 
-  const handleImportBackup = (jsonText) => {
-    const result = parseBackupJson(jsonText);
-    if (!result.ok) {
-      showToast(result.error, "info");
-      return;
-    }
-    updateLists(result.lists);
-    setCurrentView("beranda");
-    setActiveTab("beranda");
-    setSelectedListId(null);
-    showToast(`Backup berhasil dipulihkan (${result.lists.length} daftar)!`);
-  };
-
   const todayStr = formatIndoDate(getLocalDateString());
 
   const isFluid = settings.viewMode === "fluid";
@@ -622,7 +608,6 @@ const handleRequestToggleItem = (listId, itemId) => {
               }}
               onTriggerNotification={handleTriggerNotification}
               onRequestPermission={() => setPermModalOpen(true)}
-              onImportBackup={handleImportBackup}
               onResetDemo={handleResetDemo}
               notificationPermission={settings.notificationPermission}
               onSwitchToMobilePreview={() =>
@@ -639,7 +624,6 @@ const handleRequestToggleItem = (listId, itemId) => {
               onResetDemo={handleResetDemo}
               onTriggerNotification={handleTriggerNotification}
               onRequestPermission={() => setPermModalOpen(true)}
-              onImportBackup={handleImportBackup}
               notificationPermission={settings.notificationPermission}
             />
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import {
   ShoppingBag,
   Home,
@@ -8,7 +8,6 @@ import {
   Plus,
   Bell,
   CheckCircle2,
-  Upload,
   RotateCcw,
   Smartphone,
 } from "lucide-react";
@@ -20,25 +19,10 @@ export default function DesktopSidebar({
   onCreateNew,
   onTriggerNotification,
   onRequestPermission,
-  onImportBackup,
   onResetDemo,
   notificationPermission,
   onSwitchToMobilePreview,
 }) {
-  const fileInputRef = useRef(null);
-
-  const handleFileChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      if (onImportBackup) {
-        onImportBackup(String(ev.target?.result || ""));
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = "";
-  };
 
   return (
     <aside className="hidden lg:flex flex-col w-64 shrink-0 bg-base-100 border-r border-base-300 sticky top-0 h-screen select-none">
@@ -115,7 +99,7 @@ export default function DesktopSidebar({
         <div className="divider my-3" />
 
         <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-base-content/50">
-          Pengingat &amp; Data
+          Pengingat &amp; Demo
         </p>
         <ul className="menu menu-sm gap-0.5 p-0 text-base-content/80">
           <li>
@@ -133,12 +117,6 @@ export default function DesktopSidebar({
             </button>
           </li>
           <li>
-            <button type="button" onClick={() => fileInputRef.current?.click()}>
-              <Upload className="w-4 h-4" />
-              <span>Impor Backup (.json)</span>
-            </button>
-          </li>
-          <li>
             <button
               type="button"
               onClick={() => {
@@ -153,14 +131,6 @@ export default function DesktopSidebar({
             </button>
           </li>
         </ul>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="application/json,.json"
-          onChange={handleFileChange}
-          className="hidden"
-        />
       </nav>
 
       {/* Footer: Mobile Frame Preview Switch */}
